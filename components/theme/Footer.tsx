@@ -35,7 +35,7 @@ export default function Footer() {
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-2.5">
               {theme.logo ? (
-                <img src={theme.logo} alt={storeTitle} className="h-8 w-auto object-contain" />
+                <img src={theme.logo} alt={storeTitle} className="max-h-8 max-w-[130px] w-auto object-contain" />
               ) : (
                 <span
                   className="text-2xl font-bold"

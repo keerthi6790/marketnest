@@ -71,7 +71,7 @@ export default function Header() {
           {/* Brand Wordmark */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
             {theme.logo ? (
-              <img src={theme.logo} alt={storeTitle} className="h-9 w-auto object-contain" />
+              <img src={theme.logo} alt={storeTitle} className="max-h-9 max-w-[150px] w-auto object-contain" />
             ) : (
               <div className="flex items-center gap-2.5">
                 <span
