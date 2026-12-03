@@ -1,32 +1,37 @@
 import { apiFetch } from './client';
 import type { Product, ProductDetail, ListResponse } from './types';
-import { MARKETNEST_CURATED_PRODUCTS } from '@/lib/marketnestData';
 
 interface ProductsQuery {
   limit?: number;
   page?: number;
   categoryId?: string;
+  category?: string;
   collectionId?: string;
+  collection?: string;
   search?: string;
   sort?: string;
 }
 
 function normalizeProduct(raw: any): Product {
-  const slug = raw.slug || raw.urlSlug || raw.id;
+  const slug = raw.urlSlug || raw.slug || raw.id;
   const images: string[] = Array.isArray(raw.images)
     ? raw.images.map((img: any) => (typeof img === 'string' ? img : img?.url)).filter(Boolean)
-    : [];
+    : typeof raw.images === 'string'
+      ? raw.images.split(',').map((s: string) => s.trim()).filter(Boolean)
+      : [];
   const thumbnail = raw.thumbnail || raw.image || images[0] || null;
+  const categoryLabel = raw.categoryName || (typeof raw.category === 'string' ? raw.category : null);
   const category =
     raw.category && typeof raw.category === 'object'
       ? raw.category
-      : raw.categoryName || typeof raw.category === 'string'
+      : categoryLabel
         ? {
-            id: raw.categoryId || String(raw.categoryName || raw.category),
-            name: String(raw.categoryName || raw.category),
-            slug: String(raw.categoryName || raw.category)
+            id: raw.categoryId || String(categoryLabel),
+            name: String(categoryLabel),
+            slug: String(categoryLabel)
               .toLowerCase()
-              .replace(/[^a-z0-9]+/g, '-'),
+              .replace(/[^a-z0-9]+/g, '-')
+              .replace(/(^-|-$)/g, ''),
           }
         : null;
   const brand =
@@ -42,7 +47,7 @@ function normalizeProduct(raw: any): Product {
 
   return {
     id: raw.id,
-    name: raw.name || raw.title || 'Handcrafted Piece',
+    name: raw.name || raw.title || 'Product',
     slug,
     description: raw.description || null,
     price: Number(raw.price ?? 0),
@@ -55,7 +60,11 @@ function normalizeProduct(raw: any): Product {
     inStock: raw.inStock !== false && (raw.stockQuantity === undefined || raw.stockQuantity === null || raw.stockQuantity > 0),
     stockQuantity: raw.stockQuantity ?? raw.inventory ?? null,
     sku: raw.sku || null,
-    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    tags: Array.isArray(raw.tags)
+      ? raw.tags
+      : typeof raw.tags === 'string'
+        ? raw.tags.split(',').map((t: string) => t.trim()).filter(Boolean)
+        : [],
     variants: Array.isArray(raw.variants) ? raw.variants : [],
     featured: raw.featured ?? false,
     rating: raw.rating ?? null,
@@ -74,54 +83,40 @@ function extractProductArray(res: unknown): any[] {
   return [];
 }
 
+function mapSortParam(sort?: string): string | undefined {
+  if (!sort) return undefined;
+  if (sort === 'price-asc') return 'price_asc';
+  if (sort === 'price-desc') return 'price_desc';
+  return sort;
+}
+
 export async function getProducts(query: ProductsQuery = {}): Promise<Product[]> {
-  let live: Product[] = [];
   try {
     const params = new URLSearchParams();
     if (query.limit) params.set('limit', String(query.limit));
     if (query.page) params.set('page', String(query.page));
-    if (query.categoryId) params.set('categoryId', query.categoryId);
+    const categoryParam = query.category || query.categoryId;
+    if (categoryParam) params.set('category', categoryParam);
+    const collectionParam = query.collection || query.collectionId;
+    if (collectionParam) params.set('collection', collectionParam);
     if (query.search) params.set('search', query.search);
-    if (query.sort) params.set('sort', query.sort);
+    const sortBy = mapSortParam(query.sort);
+    if (sortBy) params.set('sortBy', sortBy);
+
     const res = await apiFetch<ListResponse<Product> | { products: Product[] } | Product[]>(
       `/api/products?${params}`,
-      { signal: AbortSignal.timeout(3000) }
+      { signal: AbortSignal.timeout(5000) }
     );
-    live = extractProductArray(res).map(normalizeProduct);
+    return extractProductArray(res).map(normalizeProduct);
   } catch {
-    live = [];
+    return [];
   }
-
-  // Merge curated artisan showcase items when search/category filters apply or store has few products
-  let curated = [...MARKETNEST_CURATED_PRODUCTS];
-  if (query.search) {
-    const q = query.search.toLowerCase();
-    curated = curated.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.description || '').toLowerCase().includes(q) ||
-        (p.category?.name || '').toLowerCase().includes(q) ||
-        (p.tags || []).some((t) => t.toLowerCase().includes(q))
-    );
-  }
-  if (query.categoryId) {
-    curated = curated.filter(
-      (p) => p.categoryId === query.categoryId || p.category?.slug === query.categoryId
-    );
-  }
-
-  // Prioritize MarketNest artisan showcase first if live store only has placeholder items, while preserving all live items
-  const liveIds = new Set(live.map((p) => p.slug));
-  const merged = [...curated.filter((c) => !liveIds.has(c.slug)), ...live];
-  return query.limit ? merged.slice(0, query.limit) : merged;
 }
 
 export async function getProduct(slug: string): Promise<ProductDetail | null> {
-  // Check curated artisan catalog first for instant match, or live API
-  const curatedMatch = MARKETNEST_CURATED_PRODUCTS.find((p) => p.slug === slug || p.id === slug);
   try {
     const raw = await apiFetch<any>(`/api/products/${encodeURIComponent(slug)}`, {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(5000),
     });
     if (raw && (raw.id || raw.name)) {
       const normalized = normalizeProduct(raw);
@@ -131,64 +126,39 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
         specifications: raw.specifications || null,
         relatedProducts: Array.isArray(raw.relatedProducts)
           ? raw.relatedProducts.map(normalizeProduct)
-          : MARKETNEST_CURATED_PRODUCTS.filter((p) => p.slug !== normalized.slug).slice(0, 4),
+          : [],
         reviews: Array.isArray(raw.reviews) ? raw.reviews : [],
         reviewsEnabled: raw.reviewsEnabled ?? true,
       };
     }
+    return null;
   } catch {
-    // Fall back to curated artisan catalog
+    return null;
   }
-
-  if (curatedMatch) {
-    return {
-      ...curatedMatch,
-      relatedProducts: MARKETNEST_CURATED_PRODUCTS.filter((p) => p.slug !== curatedMatch.slug).slice(0, 4),
-    };
-  }
-  return null;
 }
 
 export async function getProductsByCategory(slug: string): Promise<Product[]> {
-  let live: Product[] = [];
   try {
     const res = await apiFetch<ListResponse<Product> | { products: Product[] } | Product[]>(
-      `/api/products?categorySlug=${encodeURIComponent(slug)}&limit=24`,
-      { signal: AbortSignal.timeout(3000) }
+      `/api/products?category=${encodeURIComponent(slug)}&limit=24`,
+      { signal: AbortSignal.timeout(5000) }
     );
-    live = extractProductArray(res).map(normalizeProduct);
+    return extractProductArray(res).map(normalizeProduct);
   } catch {
-    live = [];
+    return [];
   }
-
-  const curated = MARKETNEST_CURATED_PRODUCTS.filter(
-    (p) => p.category?.slug === slug || p.categoryId === slug
-  );
-  const liveSlugs = new Set(live.map((p) => p.slug));
-  return [...curated.filter((c) => !liveSlugs.has(c.slug)), ...live];
 }
 
 export async function getProductsByCollection(slug: string): Promise<Product[]> {
-  let live: Product[] = [];
   try {
     const res = await apiFetch<ListResponse<Product> | { products: Product[] } | Product[]>(
-      `/api/products?collectionSlug=${encodeURIComponent(slug)}&limit=24`,
-      { signal: AbortSignal.timeout(3000) }
+      `/api/products?collection=${encodeURIComponent(slug)}&limit=24`,
+      { signal: AbortSignal.timeout(5000) }
     );
-    live = extractProductArray(res).map(normalizeProduct);
+    return extractProductArray(res).map(normalizeProduct);
   } catch {
-    live = [];
+    return [];
   }
-
-  const curated =
-    slug === 'autumn-kiln-firing'
-      ? MARKETNEST_CURATED_PRODUCTS.filter((p) => p.categoryId === 'cat-ceramics')
-      : slug === 'natural-dye-house'
-        ? MARKETNEST_CURATED_PRODUCTS.filter((p) => p.categoryId === 'cat-textiles')
-        : MARKETNEST_CURATED_PRODUCTS;
-
-  const liveSlugs = new Set(live.map((p) => p.slug));
-  return [...curated.filter((c) => !liveSlugs.has(c.slug)), ...live];
 }
 
 export async function submitProductReview(
