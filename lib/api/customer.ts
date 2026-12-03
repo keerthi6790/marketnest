@@ -122,7 +122,7 @@ export interface AuthResponse {
 }
 
 export async function loginCustomer(email: string, password: string): Promise<AuthResponse> {
-  const data = await customerRequest<AuthResponse>('/api/customer/login', {
+  const data = await customerRequest<AuthResponse>('/api/account/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   });
@@ -136,7 +136,7 @@ export async function registerCustomer(payload: {
   password: string;
   phone?: string;
 }): Promise<AuthResponse> {
-  const data = await customerRequest<AuthResponse>('/api/customer/register', {
+  const data = await customerRequest<AuthResponse>('/api/account/register', {
     method: 'POST',
     body: JSON.stringify(payload),
   });
@@ -146,7 +146,7 @@ export async function registerCustomer(payload: {
 
 export async function logoutCustomer(): Promise<void> {
   try {
-    await customerRequest('/api/customer/logout', { method: 'POST' });
+    await customerRequest('/api/account/logout', { method: 'POST' });
   } catch {
     // ignore network error during logout
   } finally {
@@ -155,14 +155,14 @@ export async function logoutCustomer(): Promise<void> {
 }
 
 export async function forgotPasswordCustomer(email: string): Promise<{ message: string }> {
-  return customerRequest<{ message: string }>('/api/customer/forgot-password', {
+  return customerRequest<{ message: string }>('/api/account/forgot-password', {
     method: 'POST',
     body: JSON.stringify({ email }),
   });
 }
 
 export async function verifyOtpCustomer(email: string, otp: string): Promise<{ message: string }> {
-  return customerRequest<{ message: string }>('/api/customer/verify-otp', {
+  return customerRequest<{ message: string }>('/api/account/verify-otp', {
     method: 'POST',
     body: JSON.stringify({ email, otp }),
   });
@@ -173,7 +173,7 @@ export async function resetPasswordCustomer(
   otp: string,
   newPassword: string,
 ): Promise<{ message: string }> {
-  return customerRequest<{ message: string }>('/api/customer/reset-password', {
+  return customerRequest<{ message: string }>('/api/account/reset-password', {
     method: 'POST',
     body: JSON.stringify({ email, otp, newPassword }),
   });
@@ -181,7 +181,7 @@ export async function resetPasswordCustomer(
 
 export async function getCustomerProfile(): Promise<CustomerProfile | null> {
   try {
-    return await customerRequest<CustomerProfile>('/api/customer/me');
+    return await customerRequest<CustomerProfile>('/api/account/me');
   } catch (err: any) {
     if (err?.status === 401) return null;
     return null;
@@ -195,7 +195,7 @@ export async function updateCustomerProfile(payload: {
   currentPassword?: string;
   newPassword?: string;
 }): Promise<{ message: string; customer: CustomerProfile }> {
-  return customerRequest<{ message: string; customer: CustomerProfile }>('/api/customer/me', {
+  return customerRequest<{ message: string; customer: CustomerProfile }>('/api/account/me', {
     method: 'PUT',
     body: JSON.stringify(payload),
   });
@@ -207,7 +207,7 @@ export async function getCustomerAddresses(): Promise<{
 } | null> {
   try {
     return await customerRequest<{ addresses: CustomerAddress[]; defaultAddress: CustomerAddress | null }>(
-      '/api/customer/addresses',
+      '/api/account/addresses',
     );
   } catch (err: any) {
     if (err?.status === 401) return null;
@@ -218,28 +218,28 @@ export async function getCustomerAddresses(): Promise<{
 export async function addCustomerAddress(
   address: Omit<CustomerAddress, 'id'>,
 ): Promise<{ addresses: CustomerAddress[] }> {
-  return customerRequest<{ addresses: CustomerAddress[] }>('/api/customer/addresses', {
+  return customerRequest<{ addresses: CustomerAddress[] }>('/api/account/addresses', {
     method: 'POST',
     body: JSON.stringify(address),
   });
 }
 
 export async function deleteCustomerAddress(id: string): Promise<{ addresses: CustomerAddress[] }> {
-  return customerRequest<{ addresses: CustomerAddress[] }>(`/api/customer/addresses/${encodeURIComponent(id)}`, {
+  return customerRequest<{ addresses: CustomerAddress[] }>(`/api/account/addresses/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
 }
 
 export async function setDefaultCustomerAddress(id: string): Promise<{ addresses: CustomerAddress[] }> {
   return customerRequest<{ addresses: CustomerAddress[] }>(
-    `/api/customer/addresses/${encodeURIComponent(id)}/default`,
+    `/api/account/addresses/${encodeURIComponent(id)}/default`,
     { method: 'PUT' },
   );
 }
 
 export async function getCustomerOrders(): Promise<CustomerOrder[] | null> {
   try {
-    return await customerRequest<CustomerOrder[]>('/api/customer/orders');
+    return await customerRequest<CustomerOrder[]>('/api/account/orders');
   } catch (err: any) {
     if (err?.status === 401) return null;
     return null;
@@ -248,7 +248,7 @@ export async function getCustomerOrders(): Promise<CustomerOrder[] | null> {
 
 export async function getCustomerOrder(id: string): Promise<CustomerOrder | null> {
   try {
-    return await customerRequest<CustomerOrder>(`/api/customer/orders/${encodeURIComponent(id)}`);
+    return await customerRequest<CustomerOrder>(`/api/account/orders/${encodeURIComponent(id)}`);
   } catch {
     return null;
   }
