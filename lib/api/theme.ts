@@ -3,10 +3,9 @@ import type { ThemeConfig } from './types';
 
 export const MARKETNEST_FALLBACK_THEME: ThemeConfig = {
   id: 'marketnest',
-  storeId: process.env.NEXT_PUBLIC_STORE_ID || 'marketnest',
-  storeName: 'MarketNest',
-  description:
-    'Warm, community-driven handmade marketplace where independent artisans share small-batch ceramics, woven textiles, woodcraft, and botanical goods.',
+  storeId: process.env.NEXT_PUBLIC_STORE_ID || '',
+  storeName: process.env.NEXT_PUBLIC_STORE_NAME || 'Storefront',
+  description: '',
   primaryColor: '#C2410C',
   secondaryColor: '#D4A373',
   accentColor: '#365314',
@@ -18,7 +17,7 @@ export const MARKETNEST_FALLBACK_THEME: ThemeConfig = {
   currency: 'USD',
   reviewsEnabled: true,
   storefrontAiEnabled: true,
-  headerAnnouncement: 'Crafted in small batches by 45+ independent studios · Plastic-free studio packaging',
+  headerAnnouncement: '',
 };
 
 export async function getTheme(): Promise<ThemeConfig> {

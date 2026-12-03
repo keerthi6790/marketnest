@@ -1,9 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Sprout, HeartHandshake, PackageCheck, ArrowRight, Star, Camera } from 'lucide-react';
-import type { ThemeConfig, Product, Collection, Category } from '@/lib/api/types';
-import { MARKETNEST_MAKERS, MARKETNEST_BLOG_POSTS } from '@/lib/marketnestData';
+import { ArrowRight, ShoppingBag } from 'lucide-react';
+import type { ThemeConfig, Product, Collection, Category, BlogPost } from '@/lib/api/types';
 import ProductCard from './ProductCard';
 import SafeImage from '@/components/ui/SafeImage';
 
@@ -12,9 +11,16 @@ interface Props {
   products: Product[];
   collections: Collection[];
   categories: Category[];
+  blogPosts?: BlogPost[];
 }
 
-export default function DefaultHomeSections({ theme, products, collections, categories }: Props) {
+export default function DefaultHomeSections({
+  theme,
+  products,
+  collections,
+  categories,
+  blogPosts = [],
+}: Props) {
   const currency = theme.currency || 'USD';
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -27,29 +33,8 @@ export default function DefaultHomeSections({ theme, products, collections, cate
           (p) => p.category?.slug === selectedCategory || p.categoryId === selectedCategory
         );
 
-  const communityStories = [
-    {
-      author: 'Nadia Patel',
-      location: 'Austin, TX',
-      item: 'Speckled Stoneware Pouring Pitcher',
-      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1610701596007-11502861dcfa.jpg',
-      text: 'The unglazed foot feels like warm river stone in the hand. It arrived nestled in kraft paper with a handwritten note from Mira’s studio.',
-    },
-    {
-      author: 'Claire Beaumont',
-      location: 'Montreal, QC',
-      item: 'Wild Indigo Handloomed Table Runner',
-      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1595428774223-ef52624120d2.jpg',
-      text: 'You can see the subtle shifts from the natural indigo vat along every thread. Our dining table feels warm and lived-in.',
-    },
-    {
-      author: 'Samir Rao',
-      location: 'Bengaluru, IN',
-      item: 'Moss-Glaze Ceremonial Tea Bowl',
-      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578749556568-bc2c40e68b61.jpg',
-      text: 'Knowing the exact workshop and kiln schedule behind the piece makes every morning cup of tea feel intentional.',
-    },
-  ];
+  const heroProduct = products[0];
+  const heroImage = heroProduct?.thumbnail || heroProduct?.images?.[0] || theme.seoOgImage || theme.logo;
 
   return (
     <div style={{ backgroundColor: 'var(--mn-bg)' }}>
@@ -57,139 +42,108 @@ export default function DefaultHomeSections({ theme, products, collections, cate
       <section className="border-b" style={{ borderColor: 'var(--mn-border)' }}>
         <div className="sf-container py-12 md:py-16 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            {/* Hero Copy */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="mn-tag-forest">
-                  <Sprout size={12} /> Small-Batch Artisan Marketplace
-                </span>
-                <span
-                  className="mn-overline px-2.5 py-1 rounded-[4px]"
-                  style={{
-                    backgroundColor: 'var(--mn-surface-warm)',
-                    border: '1px solid var(--mn-secondary)',
-                    color: 'var(--mn-ink)',
-                  }}
-                >
-                  45+ Independent Studios
-                </span>
-              </div>
-
               <h1 className="mn-display" style={{ color: 'var(--mn-ink)' }}>
-                Handmade goods shaped by patient hands,{' '}
-                <span className="italic font-normal" style={{ color: 'var(--mn-primary)' }}>
-                  every piece with a story.
-                </span>
+                {theme.storeName || 'Welcome to our store'}
               </h1>
 
-              <p className="mn-body-lg max-w-xl" style={{ color: 'var(--mn-ink-secondary)' }}>
-                {theme.description ||
-                  'Discover wood-fired stoneware, botanical-dyed linens, and hand-carved timber straight from the makers’ workbenches — with full provenance and zero factory rush.'}
-              </p>
+              {theme.description && (
+                <p className="mn-body-lg max-w-xl" style={{ color: 'var(--mn-ink-secondary)' }}>
+                  {theme.description}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link href="/products" className="mn-btn-primary mn-btn-lg">
-                  Explore Handmade Goods <ArrowRight size={17} />
+                  Explore Catalog <ArrowRight size={17} />
                 </Link>
-                <Link href="/makers" className="mn-btn-secondary mn-btn-lg">
-                  Meet the Makers
-                </Link>
+                {categories.length > 0 && (
+                  <Link href="/categories" className="mn-btn-secondary mn-btn-lg">
+                    Browse Categories
+                  </Link>
+                )}
               </div>
 
-              {/* Provenance Trust Bar */}
               <div
                 className="pt-6 border-t grid grid-cols-3 gap-4"
                 style={{ borderColor: 'var(--mn-border)' }}
               >
                 <div>
                   <p className="text-xl font-bold" style={{ fontFamily: 'var(--sf-heading-font)', color: 'var(--mn-ink)' }}>
-                    100%
+                    {products.length}
                   </p>
                   <p className="mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    Maker-verified origin
+                    Products
                   </p>
                 </div>
                 <div>
                   <p className="text-xl font-bold" style={{ fontFamily: 'var(--sf-heading-font)', color: 'var(--mn-ink)' }}>
-                    Zero
+                    {categories.length}
                   </p>
                   <p className="mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    Plastic wrap or rush timers
+                    Categories
                   </p>
                 </div>
                 <div>
                   <p className="text-xl font-bold" style={{ fontFamily: 'var(--sf-heading-font)', color: 'var(--mn-ink)' }}>
-                    85%+
+                    {collections.length}
                   </p>
                   <p className="mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    Direct to studio artisans
+                    Collections
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Hero Natural Craft Visual + Featured Maker Card */}
-            <div className="lg:col-span-6 space-y-4">
-              <div
-                className="overflow-hidden rounded-[20px] border"
-                style={{
-                  borderColor: 'var(--mn-border-medium)',
-                  backgroundColor: 'var(--mn-surface-warm)',
-                }}
-              >
-                <SafeImage
-                  src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1565193566173-7a0ee3dbe261.jpg"
-                  alt="Artisan ceramicist shaping speckled stoneware in warm natural studio light"
-                  width={1200}
-                  height={850}
-                  className="w-full h-auto block"
-                />
-              </div>
-
-              {/* Featured Maker Provenance Card */}
-              <div className="mn-card-elevated p-5 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <img
-                    src={MARKETNEST_MAKERS[0].avatar}
-                    alt={MARKETNEST_MAKERS[0].name}
-                    className="w-12 h-12 rounded-full object-cover shrink-0 border"
-                    style={{ borderColor: 'var(--mn-secondary)' }}
+            <div className="lg:col-span-6">
+              {heroImage ? (
+                <div
+                  className="overflow-hidden rounded-[20px] border"
+                  style={{
+                    borderColor: 'var(--mn-border-medium)',
+                    backgroundColor: 'var(--mn-surface-warm)',
+                  }}
+                >
+                  <SafeImage
+                    src={heroImage}
+                    alt={heroProduct?.name || theme.storeName}
+                    width={1200}
+                    height={850}
+                    className="w-full h-auto block"
                   />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm" style={{ fontFamily: 'var(--sf-heading-font)' }}>
-                        {MARKETNEST_MAKERS[0].name}
-                      </span>
-                      <span className="mn-tag-forest">October Firing</span>
-                    </div>
-                    <p className="mn-caption flex items-center gap-1 mt-0.5" style={{ color: 'var(--mn-ink-secondary)' }}>
-                      <MapPin size={12} style={{ color: 'var(--mn-tertiary)' }} />
-                      {MARKETNEST_MAKERS[0].studio} · {MARKETNEST_MAKERS[0].location}
-                    </p>
-                  </div>
                 </div>
-                <Link href="/makers" className="mn-btn-ghost mn-btn-sm shrink-0">
-                  Read Story →
-                </Link>
-              </div>
+              ) : (
+                <div
+                  className="rounded-[20px] border p-16 flex flex-col items-center justify-center text-center gap-3"
+                  style={{
+                    borderColor: 'var(--mn-border-medium)',
+                    backgroundColor: 'var(--mn-surface-warm)',
+                  }}
+                >
+                  <ShoppingBag size={40} style={{ color: 'var(--mn-secondary)' }} />
+                  <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
+                    {theme.storeName}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. EXPLORE BY CRAFT (CATEGORIES) */}
+      {/* 2. CATEGORIES */}
       {categories.length > 0 && (
         <section className="mn-section border-b" style={{ borderColor: 'var(--mn-border)', backgroundColor: 'var(--mn-surface)' }}>
           <div className="sf-container">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
               <div>
                 <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                  Browse by Discipline
+                  Shop by Category
                 </span>
-                <h2 className="mn-headline">Explore the Workshops</h2>
+                <h2 className="mn-headline">Categories</h2>
               </div>
               <Link href="/categories" className="mn-btn-secondary mn-btn-sm self-start">
-                All Craft Categories
+                All Categories
               </Link>
             </div>
 
@@ -211,7 +165,7 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                       />
                     ) : (
                       <div className="h-44 flex items-center justify-center mn-body-sm" style={{ color: 'var(--mn-ink-muted)' }}>
-                        Craft Studio
+                        {cat.name}
                       </div>
                     )}
                   </div>
@@ -231,7 +185,7 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                     </div>
                     {cat.productCount !== undefined && (
                       <span className="mn-caption inline-block pt-2" style={{ color: 'var(--mn-tertiary)' }}>
-                        {cat.productCount} handmade pieces →
+                        {cat.productCount} {cat.productCount === 1 ? 'product' : 'products'} →
                       </span>
                     )}
                   </div>
@@ -242,41 +196,40 @@ export default function DefaultHomeSections({ theme, products, collections, cate
         </section>
       )}
 
-      {/* 3. FRESH FROM THE STUDIO (PRODUCT GRID WITH FILTER CHIPS) */}
+      {/* 3. PRODUCTS */}
       <section className="mn-section">
         <div className="sf-container">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div className="space-y-2">
               <span className="mn-overline block" style={{ color: 'var(--mn-tertiary)' }}>
-                Small-Batch Releases
+                Catalog
               </span>
-              <h2 className="mn-headline">Fresh from the Studio</h2>
-              <p className="mn-body max-w-2xl" style={{ color: 'var(--mn-ink-secondary)' }}>
-                Every card introduces the maker behind the object, where it is crafted, and the natural materials used.
-              </p>
+              <h2 className="mn-headline">Featured Products</h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('all')}
-                className="mn-chip-filter"
-                data-selected={selectedCategory === 'all'}
-              >
-                All Studios
-              </button>
-              {categories.slice(0, 4).map((cat) => (
+            {categories.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
                 <button
-                  key={cat.id}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.slug)}
+                  onClick={() => setSelectedCategory('all')}
                   className="mn-chip-filter"
-                  data-selected={selectedCategory === cat.slug}
+                  data-selected={selectedCategory === 'all'}
                 >
-                  {cat.name}
+                  All
                 </button>
-              ))}
-            </div>
+                {categories.slice(0, 4).map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.slug)}
+                    className="mn-chip-filter"
+                    data-selected={selectedCategory === cat.slug}
+                  >
+                    {cat.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {filteredProducts.length > 0 ? (
@@ -288,93 +241,41 @@ export default function DefaultHomeSections({ theme, products, collections, cate
           ) : (
             <div className="mn-card p-12 text-center">
               <p className="mn-body mb-4" style={{ color: 'var(--mn-ink-secondary)' }}>
-                No pieces match that studio filter right now.
+                {products.length === 0
+                  ? 'No products published in this store yet.'
+                  : 'No products match that category filter.'}
               </p>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory('all')}
-                className="mn-btn-secondary mn-btn-sm"
-              >
-                Show All Handmade Goods
-              </button>
+              {selectedCategory !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('all')}
+                  className="mn-btn-secondary mn-btn-sm"
+                >
+                  Show All Products
+                </button>
+              )}
             </div>
           )}
 
-          <div className="mt-12 text-center">
-            <Link href="/products" className="mn-btn-secondary mn-btn-lg">
-              Browse Full Artisan Catalog ({products.length} Pieces)
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. MEET THE MAKERS SPOTLIGHT */}
-      <section
-        className="mn-section border-y"
-        style={{ backgroundColor: 'var(--mn-surface-warm)', borderColor: 'var(--mn-border-medium)' }}
-      >
-        <div className="sf-container">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-            <div>
-              <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                Community Directory
-              </span>
-              <h2 className="mn-headline">Makers Behind the Work</h2>
+          {products.length > 0 && (
+            <div className="mt-12 text-center">
+              <Link href="/products" className="mn-btn-secondary mn-btn-lg">
+                Browse Full Catalog ({products.length})
+              </Link>
             </div>
-            <Link href="/makers" className="mn-btn-ghost mn-btn-sm">
-              Visit All 6 Studios →
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {MARKETNEST_MAKERS.slice(0, 3).map((maker) => (
-              <div key={maker.id} className="mn-card-elevated p-6 flex flex-col justify-between space-y-5">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3.5">
-                    <img
-                      src={maker.avatar}
-                      alt={maker.name}
-                      className="w-14 h-14 rounded-full object-cover border shrink-0"
-                      style={{ borderColor: 'var(--mn-secondary)' }}
-                    />
-                    <div>
-                      <h3 className="mn-subhead text-xl">{maker.name}</h3>
-                      <p className="text-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
-                        {maker.studio}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="mn-tag-forest">{maker.specialty}</span>
-                  <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    {maker.story}
-                  </p>
-                </div>
-
-                <div
-                  className="pt-4 border-t flex items-center justify-between text-xs"
-                  style={{ borderColor: 'var(--mn-border)', color: 'var(--mn-ink-muted)' }}
-                >
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin size={12} style={{ color: 'var(--mn-tertiary)' }} />
-                    {maker.location}
-                  </span>
-                  <span>{maker.yearsActive} yrs crafting</span>
-                </div>
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </section>
 
-      {/* 5. CURATED COLLECTIONS */}
+      {/* 4. COLLECTIONS */}
       {collections.length > 0 && (
-        <section className="mn-section">
+        <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)', backgroundColor: 'var(--mn-surface)' }}>
           <div className="sf-container">
             <div className="mb-10">
               <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                Seasonal Edits
+                Curated
               </span>
-              <h2 className="mn-headline">Curated Craft Stories</h2>
+              <h2 className="mn-headline">Collections</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -383,10 +284,10 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                   key={col.id}
                   href={`/collections/${col.slug}`}
                   className="group rounded-[12px] overflow-hidden border flex flex-col"
-                  style={{ backgroundColor: 'var(--mn-surface)', borderColor: 'var(--mn-border)' }}
+                  style={{ backgroundColor: 'var(--mn-bg)', borderColor: 'var(--mn-border)' }}
                 >
-                  <div className="overflow-hidden" style={{ backgroundColor: 'var(--mn-surface-warm)' }}>
-                    {col.image && (
+                  {col.image && (
+                    <div className="overflow-hidden" style={{ backgroundColor: 'var(--mn-surface-warm)' }}>
                       <SafeImage
                         src={col.image}
                         alt={col.name}
@@ -394,8 +295,8 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                         height={520}
                         className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.03]"
                       />
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <div className="p-6 space-y-2">
                     <span
                       className="mn-overline inline-block px-2 py-0.5 rounded-[4px]"
@@ -417,123 +318,23 @@ export default function DefaultHomeSections({ theme, products, collections, cate
         </section>
       )}
 
-      {/* 6. COMMUNITY REVIEWS WITH REAL CUSTOMER PHOTOS */}
-      <section className="mn-section border-t" style={{ backgroundColor: 'var(--mn-surface)', borderColor: 'var(--mn-border)' }}>
-        <div className="sf-container">
-          <div className="max-w-2xl mb-10">
-            <span className="mn-overline inline-flex items-center gap-1.5 mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-              <Camera size={12} /> In Buyers’ Homes
-            </span>
-            <h2 className="mn-headline">Real Photos from Our Community</h2>
-            <p className="mn-body mt-2" style={{ color: 'var(--mn-ink-secondary)' }}>
-              See how handmade ceramics, woven linens, and walnut boards live on real kitchen counters and dining tables.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {communityStories.map((story, idx) => (
-              <div key={idx} className="mn-card overflow-hidden flex flex-col justify-between">
-                <div>
-                  <SafeImage
-                    src={story.photo}
-                    alt={`${story.item} in ${story.author}'s home`}
-                    width={700}
-                    height={500}
-                    className="w-full h-auto block"
-                  />
-                  <div className="p-5 space-y-3">
-                    <div className="flex items-center gap-1" style={{ color: 'var(--mn-warning)' }}>
-                      {[...Array(5)].map((_, i) => (
-                        <Star key={i} size={14} fill="currentColor" />
-                      ))}
-                    </div>
-                    <p className="mn-body-sm leading-relaxed" style={{ color: 'var(--mn-ink)' }}>
-                      “{story.text}”
-                    </p>
-                  </div>
-                </div>
-                <div
-                  className="px-5 py-3.5 border-t flex items-center justify-between"
-                  style={{ borderColor: 'var(--mn-border)', backgroundColor: 'var(--mn-bg)' }}
-                >
-                  <div>
-                    <p className="text-xs font-semibold" style={{ color: 'var(--mn-ink)' }}>
-                      {story.author}
-                    </p>
-                    <p className="mn-caption" style={{ color: 'var(--mn-ink-muted)' }}>
-                      {story.location}
-                    </p>
-                  </div>
-                  <span className="mn-status-success">Verified Buyer</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 7. STUDIO JOURNAL TEASER + MARKETPLACE VALUES */}
-      <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)' }}>
-        <div className="sf-container space-y-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: HeartHandshake,
-                title: 'Fair Direct Earnings',
-                desc: 'Makers set their own studio prices and keep over 85% of every sale.',
-              },
-              {
-                icon: MapPin,
-                title: 'Full Origin Transparency',
-                desc: 'Every listing names the maker, town, materials, and studio dispatch window.',
-              },
-              {
-                icon: PackageCheck,
-                title: 'Plastic-Free Dispatch',
-                desc: 'Cushioned in shredded kraft paper, corrugated wool, and recycled boxes.',
-              },
-            ].map((val, idx) => {
-              const Icon = val.icon;
-              return (
-                <div key={idx} className="mn-card p-6 flex items-start gap-4">
-                  <div
-                    className="p-2.5 rounded-[4px] border shrink-0"
-                    style={{
-                      backgroundColor: 'var(--mn-tertiary-bg)',
-                      borderColor: 'var(--mn-tertiary-border)',
-                      color: 'var(--mn-tertiary)',
-                    }}
-                  >
-                    <Icon size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-base mb-1" style={{ fontFamily: 'var(--sf-heading-font)' }}>
-                      {val.title}
-                    </h3>
-                    <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
-                      {val.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Journal Strip */}
-          <div>
+      {/* 5. BLOG POSTS (ONLY WHEN PUBLISHED IN CMS) */}
+      {blogPosts.length > 0 && (
+        <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)' }}>
+          <div className="sf-container">
             <div className="flex items-end justify-between mb-8">
               <div>
                 <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                  Notes from the Workbench
+                  Journal
                 </span>
-                <h2 className="mn-headline">Studio Journal</h2>
+                <h2 className="mn-headline">Latest Articles</h2>
               </div>
               <Link href="/blog" className="mn-btn-ghost mn-btn-sm">
-                Read All Stories →
+                Read All →
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {MARKETNEST_BLOG_POSTS.map((post) => (
+              {blogPosts.slice(0, 3).map((post) => (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="mn-card overflow-hidden group flex flex-col">
                   {post.featuredImage && (
                     <SafeImage
@@ -559,19 +360,23 @@ export default function DefaultHomeSections({ theme, products, collections, cate
               ))}
             </div>
           </div>
+        </section>
+      )}
 
-          {/* Newsletter */}
+      {/* 6. NEWSLETTER */}
+      <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)' }}>
+        <div className="sf-container">
           <div className="mn-card-elevated p-8 sm:p-12 text-center max-w-3xl mx-auto">
             <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-              Sunday Studio Dispatch
+              Newsletter
             </span>
-            <h2 className="mn-headline mb-3">Kiln openings & seasonal craft notes</h2>
+            <h2 className="mn-headline mb-3">Stay updated with {theme.storeName}</h2>
             <p className="mn-body max-w-lg mx-auto mb-6" style={{ color: 'var(--mn-ink-secondary)' }}>
-              One gentle letter each Sunday sharing new small-batch releases, maker studio visits, and care guides.
+              Receive updates on new arrivals and store announcements.
             </p>
             {subscribed ? (
               <div className="mn-status-success mx-auto">
-                Welcome to the MarketNest community letter.
+                Thank you for subscribing.
               </div>
             ) : (
               <form
@@ -590,7 +395,7 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                   className="mn-input flex-1"
                 />
                 <button type="submit" className="mn-btn-primary">
-                  Join Letter
+                  Subscribe
                 </button>
               </form>
             )}

@@ -1,35 +1,55 @@
 'use client';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { loginCustomer } from '@/lib/api/customer';
 
 export default function LoginView() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await loginCustomer(email.trim(), password);
+      router.push('/account');
+      router.refresh();
+    } catch (err: any) {
+      setError(err?.message || 'Invalid email or password');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="w-full max-w-md mn-card-elevated p-8 space-y-6">
       <div className="text-center space-y-1.5">
-        <span className="mn-tag-forest">Community Member</span>
+        <span className="mn-tag-forest">Customer Account</span>
         <h1 className="mn-headline text-2xl">Welcome Back</h1>
         <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
-          Sign in to track studio orders and saved handmade pieces.
+          Sign in to view your orders, saved addresses, and profile.
         </p>
       </div>
 
-      {submitted && (
-        <div className="mn-status-success w-full justify-center py-2.5">
-          Sign-in request submitted.
+      {error && (
+        <div
+          className="px-4 py-2.5 rounded-[4px] text-xs font-semibold text-center border"
+          style={{
+            borderColor: 'var(--mn-error)',
+            color: 'var(--mn-error)',
+            backgroundColor: 'rgba(220, 38, 38, 0.06)',
+          }}
+        >
+          {error}
         </div>
       )}
 
-      <form
-        className="space-y-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setSubmitted(true);
-        }}
-      >
+      <form className="space-y-4" onSubmit={handleSubmit}>
         <div>
           <label className="mn-label">Email Address</label>
           <input
@@ -57,15 +77,15 @@ export default function LoginView() {
             className="mn-input"
           />
         </div>
-        <button type="submit" className="mn-btn-primary w-full">
-          Sign In
+        <button type="submit" disabled={loading} className="mn-btn-primary w-full">
+          {loading ? 'Signing In...' : 'Sign In'}
         </button>
       </form>
 
       <p className="mn-body-sm text-center" style={{ color: 'var(--mn-ink-secondary)' }}>
-        New to MarketNest?{' '}
+        New here?{' '}
         <Link href="/auth/signup" className="font-semibold hover:underline" style={{ color: 'var(--mn-primary)' }}>
-          Join the Community
+          Create an Account
         </Link>
       </p>
     </div>

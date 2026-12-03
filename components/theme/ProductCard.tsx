@@ -1,12 +1,11 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import { Heart, MapPin, ShoppingBag, Sprout } from 'lucide-react';
+import { Heart, ShoppingBag, Tag } from 'lucide-react';
 import type { Product } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice } from '@/lib/currency';
-import { getArtisanForProduct } from '@/lib/marketnestData';
 import SafeImage, { healProductImageUrl } from '@/components/ui/SafeImage';
 
 interface Props {
@@ -19,7 +18,6 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
   const { toggle, isWishlisted } = useWishlist();
   const wishlisted = isWishlisted(product.id);
   const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
-  const artisan = getArtisanForProduct(product);
   const imageSrc = product.thumbnail || product.images?.[0];
 
   const handleAddToCart = (e: React.MouseEvent) => {
@@ -38,8 +36,11 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
   return (
     <article className="mn-card overflow-hidden flex flex-col justify-between group">
       <div>
-        {/* Image flush top (padding: 0), natural aspect ratio — never cropped to forced squares */}
-        <Link href={`/products/${product.slug}`} className="block relative overflow-hidden" style={{ backgroundColor: 'var(--mn-surface-warm)' }}>
+        <Link
+          href={`/products/${product.slug}`}
+          className="block relative overflow-hidden"
+          style={{ backgroundColor: 'var(--mn-surface-warm)' }}
+        >
           {imageSrc ? (
             <SafeImage
               src={imageSrc}
@@ -54,7 +55,6 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
             </div>
           )}
 
-          {/* Wishlist Toggle */}
           <button
             type="button"
             onClick={(e) => {
@@ -74,17 +74,23 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
           </button>
         </Link>
 
-        {/* Content Area (padding: 20px) */}
         <div className="p-5 space-y-3">
-          {/* Forest Green Material / Process Tag */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span className="mn-tag-forest">
-              <Sprout size={11} />
-              {artisan.processTag}
-            </span>
-          </div>
+          {(product.category?.name || product.brand?.name) && (
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              {product.category?.name && (
+                <span className="mn-tag-forest">
+                  <Tag size={11} />
+                  {product.category.name}
+                </span>
+              )}
+              {product.brand?.name && (
+                <span className="mn-caption" style={{ color: 'var(--mn-ink-muted)' }}>
+                  {product.brand.name}
+                </span>
+              )}
+            </div>
+          )}
 
-          {/* Product Title */}
           <Link href={`/products/${product.slug}`} className="block">
             <h3
               className="text-lg font-semibold leading-snug group-hover:underline"
@@ -94,7 +100,6 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
             </h3>
           </Link>
 
-          {/* Price */}
           <div className="flex items-baseline gap-2">
             <span className="text-base font-bold" style={{ color: 'var(--mn-ink)' }}>
               {formatPrice(product.price, currency)}
@@ -106,44 +111,23 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
             )}
           </div>
 
-          {/* Maker Avatar, Short Bio & Location Provenance (Required on every product card) */}
-          <div
-            className="pt-3 border-t space-y-2"
-            style={{ borderColor: 'var(--mn-border)' }}
-          >
-            <div className="flex items-center gap-2.5">
-              <img
-                src={artisan.maker.avatar}
-                alt={artisan.maker.name}
-                className="w-8 h-8 rounded-full object-cover shrink-0 border"
-                style={{ borderColor: 'var(--mn-border-medium)' }}
-              />
-              <div className="min-w-0">
-                <p className="text-xs font-semibold truncate" style={{ color: 'var(--mn-ink)' }}>
-                  {artisan.maker.name} · <span style={{ color: 'var(--mn-ink-secondary)' }}>{artisan.maker.studio}</span>
-                </p>
-                <p className="mn-caption flex items-center gap-1 truncate" style={{ color: 'var(--mn-ink-muted)' }}>
-                  <MapPin size={11} style={{ color: 'var(--mn-tertiary)' }} />
-                  <span>{artisan.maker.location}</span>
-                </p>
-              </div>
-            </div>
-            <p className="mn-body-sm line-clamp-2" style={{ color: 'var(--mn-ink-secondary)' }}>
-              {artisan.maker.bio}
+          {product.description && (
+            <p className="mn-body-sm line-clamp-2 pt-1" style={{ color: 'var(--mn-ink-secondary)' }}>
+              {product.description}
             </p>
-          </div>
+          )}
         </div>
       </div>
 
-      {/* Action Footer */}
       <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-2">
         <span className="mn-caption" style={{ color: 'var(--mn-ink-muted)' }}>
-          {artisan.maker.leadTime}
+          {product.inStock === false ? 'Out of stock' : 'In stock'}
         </span>
         <button
           type="button"
           onClick={handleAddToCart}
-          className="mn-btn-primary mn-btn-sm shrink-0"
+          disabled={product.inStock === false}
+          className="mn-btn-primary mn-btn-sm shrink-0 disabled:opacity-50"
         >
           Add to Basket
         </button>

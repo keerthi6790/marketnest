@@ -1,6 +1,7 @@
 import { getTheme } from '@/lib/api/theme';
 import { getProducts } from '@/lib/api/products';
 import { getCollections, getCategories } from '@/lib/api/catalog';
+import { getBlogPosts } from '@/lib/api/blog';
 import { SectionResolver } from '@/lib/sections/SectionResolver';
 import { normalizeSection } from '@/lib/sections/types';
 import type { SectionConfig } from '@/lib/sections/types';
@@ -12,11 +13,12 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const [theme, products, collections, categories] = await Promise.all([
+  const [theme, products, collections, categories, blogPosts] = await Promise.all([
     getTheme(),
     getProducts({ limit: 16 }),
     getCollections(),
     getCategories(),
+    getBlogPosts(),
   ]);
 
   let customSections: SectionConfig[] | null = null;
@@ -29,7 +31,7 @@ export default async function HomePage() {
         .filter((s): s is SectionConfig => s !== null);
       if (normalized.length > 0) customSections = normalized;
     } catch {
-      /* fall back to MarketNest default home */
+      /* fall back to default store home */
     }
   }
 
@@ -51,6 +53,7 @@ export default async function HomePage() {
             products={products}
             collections={collections}
             categories={categories}
+            blogPosts={blogPosts}
           />
         )}
       </main>

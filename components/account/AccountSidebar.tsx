@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { User, Package, MapPin, Heart, Wallet, LogOut, ChevronRight } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { User, Package, MapPin, Heart, Wallet, LogOut, ChevronRight, LogIn } from 'lucide-react';
 import type { ThemeConfig } from '@/lib/api/types';
 import { useWishlist } from '@/context/WishlistContext';
+import { getCustomerProfile, logoutCustomer, type CustomerProfile } from '@/lib/api/customer';
 
 interface Props {
   theme: ThemeConfig;
@@ -13,7 +14,39 @@ interface Props {
 
 export default function AccountSidebar({}: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const { wishlist } = useWishlist();
+  const [customer, setCustomer] = useState<CustomerProfile | null>(null);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getCustomerProfile().then((profile) => {
+      if (active) {
+        setCustomer(profile);
+        setLoaded(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    await logoutCustomer();
+    setCustomer(null);
+    router.push('/auth/login');
+    router.refresh();
+  };
+
+  const initials = customer?.name
+    ? customer.name
+        .split(/\s+/)
+        .map((n) => n[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2)
+    : 'GU';
 
   const navItems = [
     {
@@ -42,7 +75,7 @@ export default function AccountSidebar({}: Props) {
       badge: wishlist.length > 0 ? wishlist.length : undefined,
     },
     {
-      label: 'Studio Credits',
+      label: 'Gift Cards & Balance',
       href: '/account/wallet',
       icon: Wallet,
       active: pathname === '/account/wallet',
@@ -56,16 +89,37 @@ export default function AccountSidebar({}: Props) {
           className="w-12 h-12 rounded-full flex items-center justify-center font-bold text-base shrink-0 text-white"
           style={{ backgroundColor: 'var(--mn-tertiary)' }}
         >
-          NP
+          {initials}
         </div>
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold truncate" style={{ fontFamily: 'var(--sf-heading-font)' }}>
-            Nadia Patel
-          </h3>
-          <p className="mn-caption truncate" style={{ color: 'var(--mn-ink-muted)' }}>
-            nadia.patel@example.com
-          </p>
-          <span className="mn-tag-forest mt-1.5">Community Member</span>
+          {!loaded ? (
+            <p className="text-sm font-medium" style={{ color: 'var(--mn-ink-muted)' }}>
+              Loading account...
+            </p>
+          ) : customer ? (
+            <>
+              <h3 className="text-sm font-semibold truncate" style={{ fontFamily: 'var(--sf-heading-font)' }}>
+                {customer.name}
+              </h3>
+              <p className="mn-caption truncate" style={{ color: 'var(--mn-ink-muted)' }}>
+                {customer.email}
+              </p>
+              {customer.group && <span className="mn-tag-forest mt-1.5">{customer.group}</span>}
+            </>
+          ) : (
+            <>
+              <h3 className="text-sm font-semibold" style={{ fontFamily: 'var(--sf-heading-font)' }}>
+                Guest Session
+              </h3>
+              <Link
+                href="/auth/login"
+                className="mn-caption font-semibold hover:underline"
+                style={{ color: 'var(--mn-primary)' }}
+              >
+                Sign in to your account →
+              </Link>
+            </>
+          )}
         </div>
       </div>
 
@@ -98,14 +152,26 @@ export default function AccountSidebar({}: Props) {
           );
         })}
 
-        <Link
-          href="/auth/login"
-          className="mn-list-item text-sm font-medium"
-          style={{ color: 'var(--mn-error)' }}
-        >
-          <LogOut size={18} />
-          <span>Sign Out</span>
-        </Link>
+        {customer ? (
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="mn-list-item text-sm font-medium w-full text-left cursor-pointer"
+            style={{ color: 'var(--mn-error)' }}
+          >
+            <LogOut size={18} />
+            <span>Sign Out</span>
+          </button>
+        ) : (
+          <Link
+            href="/auth/login"
+            className="mn-list-item text-sm font-medium"
+            style={{ color: 'var(--mn-primary)' }}
+          >
+            <LogIn size={18} />
+            <span>Sign In</span>
+          </Link>
+        )}
       </nav>
     </aside>
   );

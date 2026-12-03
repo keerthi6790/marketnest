@@ -1,13 +1,11 @@
 import { apiFetch } from './client';
 import type { BlogPost } from './types';
-import { MARKETNEST_BLOG_POSTS } from '@/lib/marketnestData';
 
 export async function getBlogPosts(query?: {
   category?: string;
   tag?: string;
   search?: string;
 }): Promise<BlogPost[]> {
-  let posts: BlogPost[] = [];
   try {
     const params = new URLSearchParams();
     if (query?.category) params.set('category', query.category);
@@ -16,27 +14,23 @@ export async function getBlogPosts(query?: {
     const qs = params.toString() ? `?${params.toString()}` : '';
 
     const res = await apiFetch<BlogPost[] | { data: BlogPost[] }>(`/api/blogs${qs}`, {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(5000),
     });
-    posts = Array.isArray(res) ? res : (res as any)?.data || [];
+    return Array.isArray(res) ? res : (res as any)?.data || [];
   } catch {
-    posts = [];
+    return [];
   }
-
-  const slugs = new Set(posts.map((p) => p.slug));
-  return [...posts, ...MARKETNEST_BLOG_POSTS.filter((p) => !slugs.has(p.slug))];
 }
 
 export async function getBlogPost(slug: string): Promise<BlogPost | null> {
   if (!slug) return null;
   try {
     const res = await apiFetch<BlogPost>(`/api/blog/${encodeURIComponent(slug)}`, {
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(5000),
     });
     if (res && res.slug) return res;
   } catch {
-    // Fall back to curated journal posts
+    // Return null if not found
   }
-
-  return MARKETNEST_BLOG_POSTS.find((p) => p.slug === slug) || null;
+  return null;
 }

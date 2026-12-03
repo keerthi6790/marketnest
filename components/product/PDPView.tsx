@@ -7,18 +7,13 @@ import {
   Heart,
   MessageSquare,
   CheckCircle2,
-  MapPin,
-  Clock,
-  Sprout,
-  Camera,
-  PackageCheck,
+  Tag,
 } from 'lucide-react';
 import type { ThemeConfig, ProductDetail } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice } from '@/lib/currency';
 import { submitProductReview } from '@/lib/api/products';
-import { getArtisanForProduct, getApprovedDemoReviews } from '@/lib/marketnestData';
 import ProductCard from '@/components/theme/ProductCard';
 
 interface Props {
@@ -62,7 +57,6 @@ export default function PDPView({ theme, product }: Props) {
 
   const currency = theme.currency || 'USD';
   const wishlisted = isWishlisted(product.id);
-  const artisan = getArtisanForProduct(product);
 
   const galleryImages =
     product.images && product.images.length > 0
@@ -73,14 +67,12 @@ export default function PDPView({ theme, product }: Props) {
   const mainImage = galleryImages[activeImageIdx] || galleryImages[0];
 
   const isReviewsEnabled = theme.reviewsEnabled !== false && product.reviewsEnabled !== false;
-  const approvedFromProduct = (product.reviews || []).filter((r) => r.status === 'APPROVED');
-  const approvedReviews =
-    approvedFromProduct.length > 0 ? approvedFromProduct : getApprovedDemoReviews(product.slug);
+  const approvedReviews = (product.reviews || []).filter((r) => r.status === 'APPROVED');
   const totalReviews = approvedReviews.length;
   const averageRating =
     totalReviews > 0
       ? (approvedReviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1)
-      : '5.0';
+      : null;
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -189,9 +181,11 @@ export default function PDPView({ theme, product }: Props) {
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="mn-tag-forest">
-                  <Sprout size={12} /> {artisan.processTag}
-                </span>
+                {product.brand?.name && (
+                  <span className="mn-tag-forest">
+                    <Tag size={12} /> {product.brand.name}
+                  </span>
+                )}
                 {product.category && (
                   <Link
                     href={`/categories/${product.category.slug}`}
@@ -221,12 +215,12 @@ export default function PDPView({ theme, product }: Props) {
                   )}
                 </div>
 
-                {isReviewsEnabled && (
+                {isReviewsEnabled && averageRating && (
                   <div className="flex items-center gap-1.5 text-sm">
                     <span style={{ color: 'var(--mn-warning)' }}>★</span>
                     <span className="font-semibold">{averageRating}</span>
                     <span style={{ color: 'var(--mn-ink-secondary)' }}>
-                      ({totalReviews} {totalReviews === 1 ? 'story' : 'stories'})
+                      ({totalReviews} {totalReviews === 1 ? 'review' : 'reviews'})
                     </span>
                   </div>
                 )}
@@ -302,111 +296,72 @@ export default function PDPView({ theme, product }: Props) {
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={13} style={{ color: 'var(--mn-tertiary)' }} />
-                  {artisan.maker.shippingOrigin}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock size={13} />
-                  {artisan.maker.leadTime}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <PackageCheck size={13} style={{ color: 'var(--mn-tertiary)' }} />
-                  Plastic-free kraft packaging
-                </span>
+                <span>{product.inStock === false ? 'Currently out of stock' : 'In stock and ready to ship'}</span>
               </div>
             </div>
 
-            {/* Maker Provenance Card */}
-            <div className="mn-card-elevated p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3.5">
-                  <img
-                    src={artisan.maker.avatar}
-                    alt={artisan.maker.name}
-                    className="w-12 h-12 rounded-full object-cover border shrink-0"
-                    style={{ borderColor: 'var(--mn-secondary)' }}
-                  />
-                  <div>
-                    <span className="mn-overline block" style={{ color: 'var(--mn-tertiary)' }}>
-                      Meet the Maker
-                    </span>
-                    <h2 className="text-lg font-semibold" style={{ fontFamily: 'var(--sf-heading-font)' }}>
-                      {artisan.maker.name} · {artisan.maker.studio}
-                    </h2>
-                  </div>
+            {/* Product Details & Specifications */}
+            {(product.sku ||
+              product.category?.name ||
+              product.brand?.name ||
+              (product.specifications && Object.keys(product.specifications).length > 0)) && (
+              <div className="mn-card overflow-hidden">
+                <div className="px-4 py-3 border-b" style={{ backgroundColor: 'var(--mn-surface-warm)', borderColor: 'var(--mn-border)' }}>
+                  <span className="mn-overline">Product Details</span>
                 </div>
-                <Link href="/makers" className="mn-btn-ghost mn-btn-sm shrink-0">
-                  Studio Profile →
-                </Link>
-              </div>
-
-              <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
-                {artisan.maker.story}
-              </p>
-
-              <div className="flex flex-wrap gap-2 pt-1">
-                {artisan.materials.map((mat, i) => (
-                  <span key={i} className="mn-tag-forest">
-                    {mat}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Materials & Craft Specifications List */}
-            <div className="mn-card overflow-hidden">
-              <div className="px-4 py-3 border-b" style={{ backgroundColor: 'var(--mn-surface-warm)', borderColor: 'var(--mn-border)' }}>
-                <span className="mn-overline">Craft Details & Provenance</span>
-              </div>
-              <div>
-                <div className="mn-list-item justify-between">
-                  <span className="mn-body-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    Workshop Origin
-                  </span>
-                  <span className="mn-body-sm">{artisan.maker.location}</span>
-                </div>
-                {product.sku && (
-                  <div className="mn-list-item justify-between">
-                    <span className="mn-body-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
-                      Batch Reference
-                    </span>
-                    <span className="mn-code">{product.sku}</span>
-                  </div>
-                )}
-                {product.specifications &&
-                  Object.entries(product.specifications).map(([key, val]) => (
-                    <div key={key} className="mn-list-item justify-between gap-4">
-                      <span className="mn-body-sm font-semibold shrink-0" style={{ color: 'var(--mn-ink-secondary)' }}>
-                        {key}
+                <div>
+                  {product.brand?.name && (
+                    <div className="mn-list-item justify-between">
+                      <span className="mn-body-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
+                        Brand
                       </span>
-                      <span className="mn-body-sm text-right">{val}</span>
+                      <span className="mn-body-sm">{product.brand.name}</span>
                     </div>
-                  ))}
-                <div className="mn-list-item justify-between gap-4">
-                  <span className="mn-body-sm font-semibold shrink-0" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    Care Note
-                  </span>
-                  <span className="mn-body-sm text-right" style={{ color: 'var(--mn-ink-secondary)' }}>
-                    {artisan.careNote}
-                  </span>
+                  )}
+                  {product.category?.name && (
+                    <div className="mn-list-item justify-between">
+                      <span className="mn-body-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
+                        Category
+                      </span>
+                      <span className="mn-body-sm">{product.category.name}</span>
+                    </div>
+                  )}
+                  {product.sku && (
+                    <div className="mn-list-item justify-between">
+                      <span className="mn-body-sm font-semibold" style={{ color: 'var(--mn-ink-secondary)' }}>
+                        SKU
+                      </span>
+                      <span className="mn-code">{product.sku}</span>
+                    </div>
+                  )}
+                  {product.specifications &&
+                    Object.entries(product.specifications).map(([key, val]) => (
+                      <div key={key} className="mn-list-item justify-between gap-4">
+                        <span className="mn-body-sm font-semibold shrink-0" style={{ color: 'var(--mn-ink-secondary)' }}>
+                          {key}
+                        </span>
+                        <span className="mn-body-sm text-right">{val}</span>
+                      </div>
+                    ))}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
 
-        {/* Community Reviews & Real Customer Photos */}
+        {/* Customer Reviews */}
         {isReviewsEnabled && (
           <section className="pt-12 border-t space-y-8" style={{ borderColor: 'var(--mn-border)' }}>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
                 <span className="mn-overline block mb-1.5" style={{ color: 'var(--mn-tertiary)' }}>
-                  Community Feedback
+                  Customer Feedback
                 </span>
-                <h2 className="mn-headline">Notes & Real Customer Photos</h2>
+                <h2 className="mn-headline">Customer Reviews</h2>
                 <p className="mn-body-sm mt-1" style={{ color: 'var(--mn-ink-secondary)' }}>
-                  {averageRating} average across {totalReviews} {totalReviews === 1 ? 'review' : 'reviews'}
+                  {totalReviews > 0 && averageRating
+                    ? `${averageRating} average across ${totalReviews} ${totalReviews === 1 ? 'review' : 'reviews'}`
+                    : 'No reviews yet. Be the first to share your experience.'}
                 </p>
               </div>
               <button
@@ -419,36 +374,8 @@ export default function PDPView({ theme, product }: Props) {
                 className="mn-btn-secondary"
               >
                 <MessageSquare size={16} />
-                {showReviewForm ? 'Cancel Note' : 'Share Your Experience'}
+                {showReviewForm ? 'Cancel Note' : 'Write a Review'}
               </button>
-            </div>
-
-            {/* Real Customer Photos Strip */}
-            <div className="space-y-3">
-              <p className="mn-caption inline-flex items-center gap-1.5" style={{ color: 'var(--mn-tertiary)' }}>
-                <Camera size={14} /> Customer Home Photos
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                {artisan.customerPhotos.map((cp, idx) => (
-                  <div key={idx} className="mn-card overflow-hidden">
-                    <SafeImage
-                      src={cp.url}
-                      alt={cp.caption}
-                      width={600}
-                      height={420}
-                      className="w-full h-auto block"
-                    />
-                    <div className="p-4 space-y-1">
-                      <p className="mn-body-sm" style={{ color: 'var(--mn-ink)' }}>
-                        “{cp.caption}”
-                      </p>
-                      <p className="mn-caption" style={{ color: 'var(--mn-ink-muted)' }}>
-                        Photo by {cp.reviewer} · Verified Owner
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
 
             {submitSuccess && (

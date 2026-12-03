@@ -1,5 +1,17 @@
 import { apiFetch } from './client';
-import type { Category, Collection, Menu } from './types';
+import type { Brand, Category, Collection, Menu } from './types';
+
+export async function getBrands(): Promise<Brand[]> {
+  try {
+    const res = await apiFetch<{ data?: Brand[]; brands?: Brand[] } | Brand[]>(
+      '/api/brands',
+      { signal: AbortSignal.timeout(5000) }
+    );
+    return Array.isArray(res) ? res : res.data || res.brands || [];
+  } catch {
+    return [];
+  }
+}
 
 export async function getCategories(): Promise<Category[]> {
   try {
