@@ -1,5 +1,7 @@
 /node_modules
 /.next/
+/.netlify/
+.netlify
 /out/
 /build
 .DS_Store
