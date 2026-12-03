@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Image, { ImageProps } from 'next/image';
 
 export const DEFAULT_PRODUCT_FALLBACK =
-  'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1000&q=80';
+  'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1565193566173-7a0ee3dbe261.jpg';
 
 /**
  * Heals embedded unsplash photo IDs if the URL points to dead localhost or onrender
@@ -14,8 +14,12 @@ export function healProductImageUrl(url?: string | null, fallback = DEFAULT_PROD
   if (!trimmed) return fallback;
 
   const unsplashMatch = trimmed.match(/photo-[a-zA-Z0-9_-]+/);
-  if (unsplashMatch && (trimmed.includes('localhost') || trimmed.includes('onrender.com') || trimmed.includes('/products/'))) {
-    return `https://images.unsplash.com/${unsplashMatch[0]}?auto=format&fit=crop&w=1000&q=80`;
+  if (
+    unsplashMatch &&
+    !trimmed.includes('cloudfront.net') &&
+    (trimmed.includes('localhost') || trimmed.includes('onrender.com') || trimmed.includes('/products/'))
+  ) {
+    return `https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/${unsplashMatch[0]}.jpg`;
   }
 
   if (
@@ -24,7 +28,8 @@ export function healProductImageUrl(url?: string | null, fallback = DEFAULT_PROD
       trimmed.startsWith('http://127.0.0.1') ||
       trimmed.includes('onrender.com')) &&
     !trimmed.includes('s3.') &&
-    !trimmed.includes('amazonaws.com')
+    !trimmed.includes('amazonaws.com') &&
+    !trimmed.includes('cloudfront.net')
   ) {
     return fallback;
   }

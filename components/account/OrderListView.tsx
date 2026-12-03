@@ -27,11 +27,11 @@ const MOCK_ORDERS: MockOrder[] = [
     items: [
       {
         name: 'Speckled Stoneware Pouring Pitcher',
-        image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=300&q=80',
+        image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578749556568-bc2c40e68b61.jpg',
       },
       {
         name: 'Wild Indigo Handloomed Table Runner',
-        image: 'https://images.unsplash.com/photo-1606722590583-6951b5ea92ef?auto=format&fit=crop&w=300&q=80',
+        image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1505740420928-5e560c06d30e.jpg',
       },
     ],
   },
@@ -45,7 +45,7 @@ const MOCK_ORDERS: MockOrder[] = [
     items: [
       {
         name: 'Salvaged Black Walnut Bread Board',
-        image: 'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=300&q=80',
+        image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1540574163026-643ea20ade25.jpg',
       },
     ],
   },

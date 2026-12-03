@@ -11,19 +11,19 @@ export default function TestimonialCarousel({ config }: SectionProps) {
       author: 'Nadia Patel',
       text: 'The unglazed stoneware foot feels like river stone. Arrived with a handwritten studio card.',
       role: 'Austin, TX · Verified Buyer',
-      photo: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1610701596007-11502861dcfa.jpg',
     },
     {
       author: 'Claire Beaumont',
       text: 'Subtle shifts from the natural indigo vat make our dining table feel warm and alive.',
       role: 'Montreal, QC · Verified Buyer',
-      photo: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1595428774223-ef52624120d2.jpg',
     },
     {
       author: 'Samir Rao',
       text: 'Knowing the exact workshop and kiln schedule makes every morning cup feel intentional.',
       role: 'Bengaluru · Verified Buyer',
-      photo: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578749556568-bc2c40e68b61.jpg',
     },
   ];
 

@@ -32,21 +32,21 @@ export default function DefaultHomeSections({ theme, products, collections, cate
       author: 'Nadia Patel',
       location: 'Austin, TX',
       item: 'Speckled Stoneware Pouring Pitcher',
-      photo: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1610701596007-11502861dcfa.jpg',
       text: 'The unglazed foot feels like warm river stone in the hand. It arrived nestled in kraft paper with a handwritten note from Mira’s studio.',
     },
     {
       author: 'Claire Beaumont',
       location: 'Montreal, QC',
       item: 'Wild Indigo Handloomed Table Runner',
-      photo: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1595428774223-ef52624120d2.jpg',
       text: 'You can see the subtle shifts from the natural indigo vat along every thread. Our dining table feels warm and lived-in.',
     },
     {
       author: 'Samir Rao',
       location: 'Bengaluru, IN',
       item: 'Moss-Glaze Ceremonial Tea Bowl',
-      photo: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=700&q=80',
+      photo: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1578749556568-bc2c40e68b61.jpg',
       text: 'Knowing the exact workshop and kiln schedule behind the piece makes every morning cup of tea feel intentional.',
     },
   ];
@@ -138,7 +138,7 @@ export default function DefaultHomeSections({ theme, products, collections, cate
                 }}
               >
                 <SafeImage
-                  src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=1200&q=80"
+                  src="https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1565193566173-7a0ee3dbe261.jpg"
                   alt="Artisan ceramicist shaping speckled stoneware in warm natural studio light"
                   width={1200}
                   height={850}
