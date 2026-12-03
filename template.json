@@ -1,0 +1,30 @@
+{
+  "$schema": "https://omnistore.app/schemas/miordr-template/v1",
+  "id": "omnistore-marketnest-001",
+  "slug": "marketnest",
+  "aliases": ["artisan", "handmade", "craft-marketplace"],
+  "name": "MarketNest — Handmade & Artisan Marketplace",
+  "description": "Warm, community-driven artisan marketplace where every product tells a story. Built with Lora editorial serif typography, terracotta CTAs, earthy sand accents, forest green craft tags, and flat border-driven surfaces.",
+  "previewImage": "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1200&q=80",
+  "demoUrl": "http://localhost:3004",
+  "repoFullName": "omnistore/omnistore-marketnest-template",
+  "categories": ["handmade", "artisan", "ceramics", "home-decor", "marketplace"],
+  "isPremium": false,
+  "isPublished": true,
+  "source": "omnistore",
+  "niche": "Handmade & Artisan Marketplace",
+  "nicheContext": "Designed for independent makers, ceramicists, textile weavers, woodworkers, and community-driven craft marketplaces.",
+  "badge": "Artisan",
+  "version": "1.0.0",
+  "pageCount": 14,
+  "sectionCount": 10,
+  "tokensCss": ":root { --sf-primary: #C2410C; --sf-secondary: #D4A373; --sf-accent: #365314; --sf-bg: #FFFBF5; --sf-surface: #FFFFFF; --sf-heading-font: 'Lora', serif; --sf-body-font: 'Open Sans', sans-serif; --sf-mono-font: 'Source Code Pro', monospace; }",
+  "defaultSections": [
+    { "type": "hero-banner", "props": { "headline": "Objects shaped by patient hands", "subheadline": "Independent studios, small-batch kilns, and woven heirloom goods — shared directly with their provenance." } },
+    { "type": "category-grid", "props": { "title": "Explore by Craft" } },
+    { "type": "product-grid", "props": { "title": "Fresh from the Studio" } },
+    { "type": "feature-cards", "props": {} },
+    { "type": "testimonial-carousel", "props": { "title": "Community Stories & Photos" } },
+    { "type": "newsletter-signup", "props": {} }
+  ]
+}

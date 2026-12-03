@@ -1,0 +1,21 @@
+{
+  "$schema": "https://omnistore.app/schemas/storefront-config/v1",
+  "baseVersion": "1.0.0",
+  "storeId": "{{STORE_ID}}",
+  "storeSlug": "{{STORE_SLUG}}",
+  "activeTheme": "marketnest",
+  "themeAliases": ["artisan", "handmade", "craft-marketplace"],
+  "miordrTemplate": "marketnest",
+  "miordrTemplateVersion": "1.0.0",
+  "templateName": "MarketNest — Handmade & Artisan Marketplace",
+  "customSections": [],
+  "featureFlags": {
+    "aiEditor": true,
+    "sectionEditor": true,
+    "customDomain": false,
+    "demoContent": true
+  },
+  "platformPatches": [],
+  "lastPatchAppliedAt": null,
+  "lastPatchVersion": null
+}
