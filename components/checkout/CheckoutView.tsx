@@ -22,6 +22,8 @@ import {
   fetchCheckoutSummary,
   fetchPaymentMethods,
   submitCheckoutPayment,
+  fetchUnifiedCheckoutConfig,
+  createUnifiedCheckoutSession,
 } from '@/lib/api/checkout';
 
 interface Props {
@@ -64,6 +66,52 @@ export default function CheckoutView({ theme }: Props) {
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'headless'>('checking');
+
+  // Check store checkout mode (HOSTED vs HEADLESS) and redirect to centralized checkout in HOSTED mode
+  useEffect(() => {
+    if (!cart.items || cart.items.length === 0) {
+      setUnifiedState('headless');
+      return;
+    }
+    let mounted = true;
+    async function initUnifiedCheckout() {
+      try {
+        const cfg = await fetchUnifiedCheckoutConfig();
+        if (!mounted) return;
+        if (!cfg.checkout_enabled) {
+          setUnifiedState('disabled');
+          return;
+        }
+        if (cfg.checkout_mode === 'HOSTED') {
+          setUnifiedState('redirecting');
+          const session = await createUnifiedCheckoutSession({
+            return_url: typeof window !== 'undefined' ? window.location.origin : undefined,
+            items: cart.items.map((item) => ({
+              productId: item.productId,
+              variantId: item.variantId || undefined,
+              name: item.name,
+              price: item.price,
+              quantity: item.quantity,
+              sku: item.slug,
+              image: item.image || undefined,
+            })),
+          });
+          if (mounted && session?.checkout_url) {
+            window.location.href = session.checkout_url;
+          }
+          return;
+        }
+        setUnifiedState('headless');
+      } catch {
+        if (mounted) setUnifiedState('headless');
+      }
+    }
+    initUnifiedCheckout();
+    return () => {
+      mounted = false;
+    };
+  }, [cart.items]);
 
   useEffect(() => {
     fetchPaymentMethods('India', currency)
@@ -192,6 +240,37 @@ export default function CheckoutView({ theme }: Props) {
       setIsSubmitting(false);
     }
   };
+
+  if (unifiedState === 'disabled') {
+    return (
+      <div className="sf-container py-20 text-center max-w-lg mx-auto">
+        <div className="mn-card-elevated p-10 space-y-4">
+          <AlertCircle size={40} className="mx-auto" style={{ color: 'var(--mn-secondary)' }} />
+          <h1 className="mn-subhead">Checkout is Currently Disabled</h1>
+          <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
+            This store has temporarily paused new checkout sessions. Your basket items remain saved.
+          </p>
+          <Link href="/cart" className="mn-btn-primary">
+            Return to Basket <ArrowRight size={16} />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (unifiedState === 'redirecting' && cart.items && cart.items.length > 0) {
+    return (
+      <div className="sf-container py-20 text-center max-w-lg mx-auto">
+        <div className="mn-card-elevated p-10 space-y-4">
+          <Lock size={36} className="mx-auto animate-pulse" style={{ color: 'var(--mn-secondary)' }} />
+          <h1 className="mn-subhead">Redirecting to miordr Secure Checkout...</h1>
+          <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
+            Preparing your encrypted checkout session. Please wait a moment.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!cart.items || cart.items.length === 0) {
     return (
