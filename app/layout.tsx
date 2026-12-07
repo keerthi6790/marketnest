@@ -12,6 +12,7 @@ import { NotificationBannerAndModal } from '@/components/notifications/Notificat
 import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
 import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import CartDrawer from '@/components/cart/CartDrawer';
+import MaintenanceView from '@/components/theme/MaintenanceView';
 import { getTheme } from '@/lib/api/theme';
 import { getMenu } from '@/lib/api/catalog';
 
@@ -154,11 +155,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       storeId={(theme as any)?.storeId || (theme as any)?.id || null}
                       currency={theme.currency || 'USD'}
                     >
-                      <NotificationBannerAndModal theme={theme} />
-                      {children}
-                      <CartDrawer theme={theme} />
-                      <StorefrontAiAssistant theme={theme} />
-                      <ConsentBanner />
+                      {theme.maintenanceMode ? (
+                        <MaintenanceView theme={theme} />
+                      ) : (
+                        <>
+                          <NotificationBannerAndModal theme={theme} />
+                          {children}
+                          <CartDrawer theme={theme} />
+                          <StorefrontAiAssistant theme={theme} />
+                          <ConsentBanner />
+                        </>
+                      )}
                     </AnalyticsProvider>
                   </Suspense>
                 </MenuProvider>
