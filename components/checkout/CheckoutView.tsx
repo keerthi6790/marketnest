@@ -25,6 +25,7 @@ import {
   fetchUnifiedCheckoutConfig,
   createUnifiedCheckoutSession,
 } from '@/lib/api/checkout';
+import { getCustomerToken } from '@/lib/api/customer';
 
 interface Props {
   theme: ThemeConfig;
@@ -66,7 +67,7 @@ export default function CheckoutView({ theme }: Props) {
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'headless'>('checking');
+  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'auth_required' | 'headless'>('checking');
 
   // Check store checkout mode (HOSTED vs HEADLESS) and redirect to centralized checkout in HOSTED mode
   useEffect(() => {
@@ -79,6 +80,10 @@ export default function CheckoutView({ theme }: Props) {
       try {
         const cfg = await fetchUnifiedCheckoutConfig();
         if (!mounted) return;
+        if (cfg.allow_guest_checkout === false && !getCustomerToken()) {
+          setUnifiedState('auth_required');
+          return;
+        }
         const shouldRedirect =
           cfg.is_checkout_redirection ??
           (cfg.checkout_enabled && cfg.checkout_mode === 'HOSTED');
@@ -248,6 +253,28 @@ export default function CheckoutView({ theme }: Props) {
       setIsSubmitting(false);
     }
   };
+
+  if (unifiedState === 'auth_required') {
+    return (
+      <div className="sf-container py-20 text-center max-w-lg mx-auto">
+        <div className="mn-card-elevated p-10 space-y-4">
+          <Lock size={40} className="mx-auto" style={{ color: 'var(--mn-secondary)' }} />
+          <h1 className="mn-subhead">Sign In Required to Checkout</h1>
+          <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
+            Guest checkout is disabled for this store. Please sign in to continue with your order. Your basket items remain saved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link href="/auth/login?redirect=/checkout" className="mn-btn-primary">
+              Sign In to Continue <ArrowRight size={16} />
+            </Link>
+            <Link href="/cart" className="mn-btn-secondary">
+              Return to Basket
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (unifiedState === 'disabled') {
     return (
