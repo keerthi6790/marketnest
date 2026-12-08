@@ -2,11 +2,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShoppingBag, Heart, Search, Menu, X, User, Sprout } from 'lucide-react';
+import { ShoppingBag, Heart, Search, Menu, X, User, Sprout, ChevronDown } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useMenu } from '@/context/MenuContext';
 import { useTheme } from '@/components/shared/ThemeProvider';
+import type { MenuItem } from '@/lib/api/types';
 
 export default function Header() {
   const pathname = usePathname();
@@ -17,11 +18,17 @@ export default function Header() {
   const { theme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
+  const [expandedMobileIds, setExpandedMobileIds] = useState<Record<string, boolean>>({});
+
+  const toggleMobileSubmenu = (id: string) => {
+    setExpandedMobileIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const storeTitle =
     theme.storeName && theme.storeName !== 'My Store' ? theme.storeName : 'MarketNest';
 
-  const defaultNav = [
+  const defaultNav: MenuItem[] = [
     { id: 'shop', label: 'All Goods', url: '/products', target: '_self' as const },
     { id: 'categories', label: 'Crafts', url: '/categories', target: '_self' as const },
     { id: 'makers', label: 'Meet the Makers', url: '/makers', target: '_self' as const },
@@ -109,24 +116,109 @@ export default function Header() {
                 item.url === '/'
                   ? pathname === '/'
                   : pathname === item.url || pathname.startsWith(`${item.url}/`);
+              const hasChildren = Boolean(item.children && item.children.length > 0);
+              const isOpen = openDropdownId === item.id;
+              if (!hasChildren) {
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.url || '#'}
+                    target={item.target}
+                    className="relative py-2 text-[15px] font-semibold transition-colors"
+                    style={{
+                      color: isActive ? 'var(--mn-primary)' : 'var(--mn-ink-secondary)',
+                    }}
+                  >
+                    {item.label}
+                    {isActive && (
+                      <span
+                        className="absolute left-0 right-0 -bottom-[1px] h-[2px]"
+                        style={{ backgroundColor: 'var(--mn-primary)' }}
+                      />
+                    )}
+                  </Link>
+                );
+              }
               return (
-                <Link
+                <div
                   key={item.id}
-                  href={item.url}
-                  target={item.target}
-                  className="relative py-2 text-[15px] font-semibold transition-colors"
-                  style={{
-                    color: isActive ? 'var(--mn-primary)' : 'var(--mn-ink-secondary)',
-                  }}
+                  className="relative"
+                  onMouseEnter={() => setOpenDropdownId(item.id)}
+                  onMouseLeave={() => setOpenDropdownId(null)}
                 >
-                  {item.label}
-                  {isActive && (
-                    <span
-                      className="absolute left-0 right-0 -bottom-[1px] h-[2px]"
-                      style={{ backgroundColor: 'var(--mn-primary)' }}
-                    />
+                  <div className="flex items-center gap-1">
+                    <Link
+                      href={item.url || '#'}
+                      target={item.target}
+                      className="relative py-2 text-[15px] font-semibold transition-colors"
+                      style={{
+                        color: isActive ? 'var(--mn-primary)' : 'var(--mn-ink-secondary)',
+                      }}
+                    >
+                      {item.label}
+                      {isActive && (
+                        <span
+                          className="absolute left-0 right-0 -bottom-[1px] h-[2px]"
+                          style={{ backgroundColor: 'var(--mn-primary)' }}
+                        />
+                      )}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`Toggle ${item.label} submenu`}
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenDropdownId(isOpen ? null : item.id)}
+                      className="p-0.5 rounded hover:opacity-75 cursor-pointer"
+                      style={{ color: isActive ? 'var(--mn-primary)' : 'var(--mn-ink-secondary)' }}
+                    >
+                      <ChevronDown
+                        size={14}
+                        className={`transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                  </div>
+                  {isOpen && (
+                    <div className="absolute left-0 top-full pt-1.5 z-50 min-w-[230px]">
+                      <div
+                        className="rounded-[8px] mn-overlay-surface py-2 border"
+                        style={{
+                          backgroundColor: 'var(--mn-bg)',
+                          borderColor: 'var(--mn-border-medium)',
+                        }}
+                      >
+                        {item.children!.map((child) => (
+                          <div key={child.id}>
+                            <Link
+                              href={child.url || '#'}
+                              target={child.target}
+                              onClick={() => setOpenDropdownId(null)}
+                              className="block px-4 py-2 text-sm font-medium hover:bg-[var(--mn-primary-tint)] transition-colors"
+                              style={{ color: 'var(--mn-ink)' }}
+                            >
+                              {child.label}
+                            </Link>
+                            {child.children && child.children.length > 0 && (
+                              <div className="pl-4 pb-1 space-y-0.5">
+                                {child.children.map((grandChild) => (
+                                  <Link
+                                    key={grandChild.id}
+                                    href={grandChild.url || '#'}
+                                    target={grandChild.target}
+                                    onClick={() => setOpenDropdownId(null)}
+                                    className="block px-4 py-1.5 text-xs hover:bg-[var(--mn-primary-tint)] transition-colors"
+                                    style={{ color: 'var(--mn-ink-secondary)' }}
+                                  >
+                                    {grandChild.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </Link>
+                </div>
               );
             })}
           </nav>
@@ -219,23 +311,80 @@ export default function Header() {
           >
             {navItems
               .concat([
-                { id: 'wish', label: 'Saved Pieces', url: '/wishlist', target: '_self' as const },
-                { id: 'acc', label: 'My Account', url: '/account', target: '_self' as const },
+                { id: 'wish', label: 'Saved Pieces', url: '/wishlist', target: '_self' as const, children: [] },
+                { id: 'acc', label: 'My Account', url: '/account', target: '_self' as const, children: [] },
               ])
-              .map((item) => (
-                <Link
-                  key={item.id}
-                  href={item.url}
-                  onClick={closeMobile}
-                  className="mn-list-item justify-between"
-                  data-selected={pathname === item.url ? 'true' : 'false'}
-                >
-                  <span className="font-medium">{item.label}</span>
-                  <span className="text-xs" style={{ color: 'var(--mn-ink-muted)' }}>
-                    →
-                  </span>
-                </Link>
-              ))}
+              .map((item) => {
+                const hasChildren = Boolean(item.children && item.children.length > 0);
+                const isExpanded = Boolean(expandedMobileIds[item.id]);
+                return (
+                  <div key={item.id} className="border-b last:border-0" style={{ borderColor: 'var(--mn-border)' }}>
+                    <div className="flex items-center justify-between">
+                      <Link
+                        href={item.url || '#'}
+                        target={item.target}
+                        onClick={closeMobile}
+                        className="mn-list-item flex-1 justify-between"
+                        data-selected={pathname === item.url ? 'true' : 'false'}
+                      >
+                        <span className="font-medium">{item.label}</span>
+                        {!hasChildren && (
+                          <span className="text-xs" style={{ color: 'var(--mn-ink-muted)' }}>
+                            →
+                          </span>
+                        )}
+                      </Link>
+                      {hasChildren && (
+                        <button
+                          type="button"
+                          aria-label={`Expand ${item.label}`}
+                          onClick={() => toggleMobileSubmenu(item.id)}
+                          className="px-4 py-3 cursor-pointer"
+                          style={{ color: 'var(--mn-ink-secondary)' }}
+                        >
+                          <ChevronDown
+                            size={16}
+                            className={`transition-transform duration-150 ${isExpanded ? 'rotate-180' : ''}`}
+                          />
+                        </button>
+                      )}
+                    </div>
+                    {hasChildren && isExpanded && (
+                      <div className="pl-5 pb-2 space-y-1">
+                        {item.children!.map((child) => (
+                          <div key={child.id}>
+                            <Link
+                              href={child.url || '#'}
+                              target={child.target}
+                              onClick={closeMobile}
+                              className="block py-2 px-3 text-sm font-medium rounded-[4px] hover:bg-[var(--mn-primary-tint)]"
+                              style={{ color: 'var(--mn-ink-secondary)' }}
+                            >
+                              {child.label}
+                            </Link>
+                            {child.children && child.children.length > 0 && (
+                              <div className="pl-4 space-y-1">
+                                {child.children.map((grandChild) => (
+                                  <Link
+                                    key={grandChild.id}
+                                    href={grandChild.url || '#'}
+                                    target={grandChild.target}
+                                    onClick={closeMobile}
+                                    className="block py-1.5 px-3 text-xs rounded-[4px] hover:bg-[var(--mn-primary-tint)]"
+                                    style={{ color: 'var(--mn-ink-muted)' }}
+                                  >
+                                    {grandChild.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
           </div>
         </div>
       )}

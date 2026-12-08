@@ -119,12 +119,27 @@ export default function Footer() {
               {footerLinks.slice(0, 5).map((item) => (
                 <li key={item.id}>
                   <Link
-                    href={item.url}
+                    href={item.url || '#'}
                     className="mn-body-sm hover:underline"
                     style={{ color: 'var(--mn-ink-secondary)' }}
                   >
                     {item.label}
                   </Link>
+                  {'children' in item && Array.isArray(item.children) && item.children.length > 0 && (
+                    <ul className="pl-3 mt-1.5 space-y-1">
+                      {item.children.map((sub) => (
+                        <li key={sub.id}>
+                          <Link
+                            href={sub.url || '#'}
+                            className="text-xs hover:underline"
+                            style={{ color: 'var(--mn-ink-muted)' }}
+                          >
+                            {sub.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
