@@ -3,6 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { X, Trash2, ShoppingBag, MapPin, ArrowRight, Sprout } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useTheme } from '@/components/shared/ThemeProvider';
 import { formatPrice } from '@/lib/currency';
 import type { ThemeConfig } from '@/lib/api/types';
 import SafeImage from '@/components/ui/SafeImage';
@@ -13,7 +14,8 @@ interface Props {
 
 export default function CartDrawer({ theme }: Props) {
   const { cart, isOpen, closeCart, remove, updateQty } = useCart();
-  const currency = theme.currency || 'USD';
+  const { theme: liveTheme } = useTheme();
+  const currency = liveTheme?.currency || theme.currency || 'USD';
 
   if (!isOpen) return null;
 
