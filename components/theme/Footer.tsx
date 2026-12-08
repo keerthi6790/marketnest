@@ -95,6 +95,7 @@ export default function Footer() {
               {[
                 { label: 'Meet the Makers', url: '/makers' },
                 { label: 'Studio Journal', url: '/blog' },
+                { label: 'Book a Service', url: '/bookings' },
                 { label: 'My Orders', url: '/account/orders' },
                 { label: 'Search Marketplace', url: '/search' },
               ].map((l) => (
