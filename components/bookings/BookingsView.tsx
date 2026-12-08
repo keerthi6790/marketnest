@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Calendar, Clock, CheckCircle2, ArrowRight, Sprout } from 'lucide-react';
 import { createStorefrontBooking, type StorefrontBooking } from '@/lib/api/bookings';
+import { useTheme } from '@/components/shared/ThemeProvider';
 import type { Product } from '@/lib/api/types';
 
 interface Props {
@@ -17,6 +18,7 @@ const DEFAULT_SERVICES = [
 ];
 
 export default function BookingsView({ services = [] }: Props) {
+  const { theme } = useTheme();
   const [productId, setProductId] = useState(
     services[0]?.slug || services[0]?.id || DEFAULT_SERVICES[0].id
   );
@@ -76,7 +78,17 @@ export default function BookingsView({ services = [] }: Props) {
         </p>
       </div>
 
-      {confirmed ? (
+      {theme.serviceBookingsEnabled === false ? (
+        <div className="mn-card-elevated p-8 text-center space-y-4">
+          <h2 className="mn-subhead">Service Bookings Unavailable</h2>
+          <p className="mn-body-sm" style={{ color: 'var(--mn-ink-secondary)' }}>
+            Online service appointment booking is currently disabled by this store.
+          </p>
+          <Link href="/products" className="mn-btn-primary">
+            Browse Goods <ArrowRight size={15} />
+          </Link>
+        </div>
+      ) : confirmed ? (
         <div className="mn-card-elevated p-8 text-center space-y-4">
           <CheckCircle2 size={42} className="mx-auto" style={{ color: 'var(--mn-tertiary)' }} />
           <h2 className="mn-subhead">Booking Confirmed</h2>
