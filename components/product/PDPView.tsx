@@ -8,12 +8,13 @@ import {
   MessageSquare,
   CheckCircle2,
   Tag,
+  Bell,
 } from 'lucide-react';
 import type { ThemeConfig, ProductDetail } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice } from '@/lib/currency';
-import { submitProductReview } from '@/lib/api/products';
+import { submitProductReview, subscribeBackInStock } from '@/lib/api/products';
 import ProductCard from '@/components/theme/ProductCard';
 
 interface Props {
@@ -39,6 +40,13 @@ export default function PDPView({ theme, product }: Props) {
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  // Back-in-stock Notify Me state
+  const [notifyOpen, setNotifyOpen] = useState(false);
+  const [notifyEmail, setNotifyEmail] = useState('');
+  const [notifySubmitting, setNotifySubmitting] = useState(false);
+  const [notifyMessage, setNotifyMessage] = useState<string | null>(null);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+
   if (!product) {
     return (
       <div className="sf-container py-20 text-center max-w-lg mx-auto">
@@ -57,6 +65,40 @@ export default function PDPView({ theme, product }: Props) {
 
   const currency = theme.currency || 'USD';
   const wishlisted = isWishlisted(product.id);
+  const availableStock =
+    typeof product.stockQuantity === 'number'
+      ? product.stockQuantity
+      : product.inStock === false
+        ? 0
+        : undefined;
+  const isOutOfStock = product.inStock === false || (typeof availableStock === 'number' && availableStock <= 0);
+
+  const handleNotifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!notifyEmail.trim()) {
+      setNotifyError('Please enter your email address.');
+      return;
+    }
+    setNotifySubmitting(true);
+    setNotifyError(null);
+    setNotifyMessage(null);
+    try {
+      const res = await subscribeBackInStock({
+        productId: product.id,
+        productName: product.name,
+        productSku: product.sku || null,
+        productImage: healProductImageUrl(product.thumbnail || product.images?.[0]) || null,
+        productPrice: product.price,
+        customerEmail: notifyEmail.trim(),
+      });
+      setNotifyMessage(res.message || "We'll notify you as soon as this piece is back in stock!");
+      setNotifyEmail('');
+    } catch (err: any) {
+      setNotifyError(err?.message || 'Failed to subscribe for stock alerts.');
+    } finally {
+      setNotifySubmitting(false);
+    }
+  };
 
   const galleryImages =
     product.images && product.images.length > 0
@@ -246,57 +288,109 @@ export default function PDPView({ theme, product }: Props) {
               className="p-5 rounded-[8px] border space-y-4"
               style={{ backgroundColor: 'var(--mn-surface)', borderColor: 'var(--mn-border)' }}
             >
-              <div className="flex flex-wrap items-center gap-3">
-                <div
-                  className="inline-flex items-center rounded-[4px] border h-[42px]"
-                  style={{ borderColor: 'var(--mn-border-medium)', backgroundColor: 'var(--mn-bg)' }}
-                >
+              {isOutOfStock ? (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setNotifyOpen((o) => !o)}
+                      className="mn-btn-primary flex-1 flex items-center justify-center gap-2"
+                    >
+                      <Bell size={17} /> Notify Me When Available
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggle(product.id)}
+                      aria-label="Save piece"
+                      className="mn-btn-secondary px-3.5"
+                    >
+                      <Heart size={18} fill={wishlisted ? 'currentColor' : 'none'} />
+                    </button>
+                  </div>
+                  {notifyOpen && (
+                    <form onSubmit={handleNotifySubmit} className="flex flex-col sm:flex-row gap-2 pt-1">
+                      <input
+                        type="email"
+                        required
+                        value={notifyEmail}
+                        onChange={(e) => setNotifyEmail(e.target.value)}
+                        placeholder="Enter your email for restock alert"
+                        className="flex-1 px-3 py-2 text-sm rounded-[4px] border outline-none"
+                        style={{ borderColor: 'var(--mn-border-medium)', backgroundColor: 'var(--mn-bg)', color: 'var(--mn-ink)' }}
+                      />
+                      <button
+                        type="submit"
+                        disabled={notifySubmitting}
+                        className="mn-btn-primary mn-btn-sm disabled:opacity-60"
+                      >
+                        {notifySubmitting ? 'Submitting...' : 'Notify Me'}
+                      </button>
+                    </form>
+                  )}
+                  {notifyMessage && (
+                    <p className="text-xs font-medium text-emerald-700">{notifyMessage}</p>
+                  )}
+                  {notifyError && (
+                    <p className="text-xs font-medium text-rose-600">{notifyError}</p>
+                  )}
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-3">
+                  <div
+                    className="inline-flex items-center rounded-[4px] border h-[42px]"
+                    style={{ borderColor: 'var(--mn-border-medium)', backgroundColor: 'var(--mn-bg)' }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      className="px-3.5 h-full text-base font-semibold hover:bg-[var(--mn-primary-tint)] cursor-pointer"
+                    >
+                      −
+                    </button>
+                    <span className="px-4 text-sm font-semibold">{qty}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQty((q) => (typeof availableStock === 'number' ? Math.min(availableStock, q + 1) : q + 1))
+                      }
+                      className="px-3.5 h-full text-base font-semibold hover:bg-[var(--mn-primary-tint)] cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+
                   <button
                     type="button"
-                    onClick={() => setQty((q) => Math.max(1, q - 1))}
-                    className="px-3.5 h-full text-base font-semibold hover:bg-[var(--mn-primary-tint)] cursor-pointer"
+                    onClick={() => {
+                      if (qty <= 0 || isOutOfStock) return;
+                      if (typeof availableStock === 'number' && qty > availableStock) return;
+                      add({
+                        productId: product.id,
+                        name: product.name,
+                        price: product.price,
+                        quantity: qty,
+                        image: healProductImageUrl(mainImage),
+                        slug: product.slug,
+                      });
+                    }}
+                    className="mn-btn-primary flex-1"
                   >
-                    −
+                    <ShoppingBag size={17} /> Add to Basket
                   </button>
-                  <span className="px-4 text-sm font-semibold">{qty}</span>
+
                   <button
                     type="button"
-                    onClick={() => setQty((q) => q + 1)}
-                    className="px-3.5 h-full text-base font-semibold hover:bg-[var(--mn-primary-tint)] cursor-pointer"
+                    onClick={() => toggle(product.id)}
+                    aria-label="Save piece"
+                    className="mn-btn-secondary px-3.5"
                   >
-                    +
+                    <Heart size={18} fill={wishlisted ? 'currentColor' : 'none'} />
                   </button>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    add({
-                      productId: product.id,
-                      name: product.name,
-                      price: product.price,
-                      quantity: qty,
-                      image: healProductImageUrl(mainImage),
-                      slug: product.slug,
-                    })
-                  }
-                  className="mn-btn-primary flex-1"
-                >
-                  <ShoppingBag size={17} /> Add to Basket
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => toggle(product.id)}
-                  aria-label="Save piece"
-                  className="mn-btn-secondary px-3.5"
-                >
-                  <Heart size={18} fill={wishlisted ? 'currentColor' : 'none'} />
-                </button>
-              </div>
+              )}
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                <span>{product.inStock === false ? 'Currently out of stock' : 'In stock and ready to ship'}</span>
+                <span>{isOutOfStock ? 'Currently out of stock' : 'In stock and ready to ship'}</span>
               </div>
             </div>
 

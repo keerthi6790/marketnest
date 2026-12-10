@@ -19,10 +19,18 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
   const wishlisted = isWishlisted(product.id);
   const hasDiscount = Boolean(product.compareAtPrice && product.compareAtPrice > product.price);
   const imageSrc = product.thumbnail || product.images?.[0];
+  const availableStock =
+    typeof product.stockQuantity === 'number'
+      ? product.stockQuantity
+      : product.inStock === false
+        ? 0
+        : undefined;
+  const isOutOfStock = product.inStock === false || (typeof availableStock === 'number' && availableStock <= 0);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isOutOfStock) return;
     add({
       productId: product.id,
       name: product.name,
@@ -121,15 +129,15 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
 
       <div className="px-5 pb-5 pt-1 flex items-center justify-between gap-2">
         <span className="mn-caption" style={{ color: 'var(--mn-ink-muted)' }}>
-          {product.inStock === false ? 'Out of stock' : 'In stock'}
+          {isOutOfStock ? 'Out of stock' : 'In stock'}
         </span>
         <button
           type="button"
           onClick={handleAddToCart}
-          disabled={product.inStock === false}
+          disabled={isOutOfStock}
           className="mn-btn-primary mn-btn-sm shrink-0 disabled:opacity-50"
         >
-          Add to Basket
+          {isOutOfStock ? 'Out of Stock' : 'Add to Basket'}
         </button>
       </div>
     </article>
