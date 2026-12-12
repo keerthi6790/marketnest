@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Sprout } from 'lucide-react';
 import type { ThemeConfig, Category } from '@/lib/api/types';
 import SafeImage from '@/components/ui/SafeImage';
+import { ArrowRight } from 'lucide-react';
 
 interface Props {
   theme: ThemeConfig;
@@ -63,8 +64,9 @@ export default function CategoryGridView({ categories }: Props) {
                   )}
                 </div>
                 {cat.productCount !== undefined && (
-                  <span className="mn-caption pt-2 block" style={{ color: 'var(--mn-tertiary)' }}>
-                    {cat.productCount} handmade pieces →
+                  <span className="mn-caption pt-2 inline-flex items-center gap-1.5" style={{ color: 'var(--mn-tertiary)' }}>
+                    <span>{cat.productCount} handmade pieces</span>
+                    <ArrowRight size={13} />
                   </span>
                 )}
               </div>

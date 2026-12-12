@@ -499,7 +499,7 @@ export default function CheckoutView({ theme }: Props) {
                     <div>
                       <p className="text-sm font-semibold">Standard Ground Studio Parcel</p>
                       <p className="mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                        3–5 business days · Plastic-free kraft wrap
+                        3–5 business days, plastic-free kraft wrap
                       </p>
                     </div>
                   </div>
@@ -526,7 +526,7 @@ export default function CheckoutView({ theme }: Props) {
                     <div>
                       <p className="text-sm font-semibold">Express Courier</p>
                       <p className="mn-caption" style={{ color: 'var(--mn-ink-secondary)' }}>
-                        1–2 business days · Priority studio dispatch
+                        1–2 business days, priority studio dispatch
                       </p>
                     </div>
                   </div>

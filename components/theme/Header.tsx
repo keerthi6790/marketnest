@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ShoppingBag, Heart, Search, Menu, X, User, Sprout, ChevronDown } from 'lucide-react';
+import { ShoppingBag, Heart, Search, Menu, X, User, Sprout, ChevronDown, ChevronRight } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useMenu } from '@/context/MenuContext';
@@ -60,7 +60,7 @@ export default function Header() {
           <Sprout size={14} style={{ color: 'var(--mn-tertiary)' }} />
           <span>
             {theme.headerAnnouncement ||
-              'Directly from 45+ independent workshops · Natural materials · Plastic-free studio packaging'}
+              'Directly from 45+ independent workshops, natural materials, and plastic-free studio packaging'}
           </span>
         </div>
       </div>
@@ -100,9 +100,6 @@ export default function Header() {
                     style={{ color: 'var(--mn-ink)', fontFamily: 'var(--sf-heading-font)' }}
                   >
                     {storeTitle}
-                  </span>
-                  <span className="mn-overline block mt-0.5" style={{ color: 'var(--mn-tertiary)' }}>
-                    Artisan Guild
                   </span>
                 </div>
               </div>
@@ -329,9 +326,7 @@ export default function Header() {
                       >
                         <span className="font-medium">{item.label}</span>
                         {!hasChildren && (
-                          <span className="text-xs" style={{ color: 'var(--mn-ink-muted)' }}>
-                            →
-                          </span>
+                          <ChevronRight size={14} style={{ color: 'var(--mn-ink-muted)' }} />
                         )}
                       </Link>
                       {hasChildren && (

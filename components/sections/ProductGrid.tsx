@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import type { SectionProps } from '@/lib/sections/types';
 import ProductCard from '@/components/theme/ProductCard';
 
@@ -12,18 +13,13 @@ export default function ProductGrid({ config, theme, data }: SectionProps) {
   return (
     <section className="sf-container mn-section">
       <div className="flex items-end justify-between gap-4 mb-8">
-        <div>
-          <span className="mn-overline block mb-1.5" style={{ color: 'var(--mn-tertiary)' }}>
-            Handcrafted Releases
-          </span>
-          <h2 className="mn-headline">{title}</h2>
-        </div>
+        <h2 className="mn-headline">{title}</h2>
         <Link href="/products" className="mn-btn-ghost mn-btn-sm">
-          View All →
+          View All <ArrowRight size={14} />
         </Link>
       </div>
       {products.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 items-start">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))] gap-7 items-start">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} currency={theme.currency || 'USD'} />
           ))}

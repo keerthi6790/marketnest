@@ -149,9 +149,9 @@ export default function CartView({ theme }: Props) {
             </div>
             <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--mn-border)' }}>
               <div
-                className="h-full transition-all duration-300"
+                className="h-full transition-transform duration-300 origin-left"
                 style={{
-                  width: `${Math.min(100, Math.max(4, summary.freeShipping.progressPercent))}%`,
+                  transform: `scaleX(${Math.min(100, Math.max(4, summary.freeShipping.progressPercent)) / 100})`,
                   backgroundColor: 'var(--mn-tertiary)',
                 }}
               />
@@ -340,7 +340,7 @@ export default function CartView({ theme }: Props) {
 
               <p className="mn-caption text-center flex items-center justify-center gap-1.5" style={{ color: 'var(--mn-ink-muted)' }}>
                 <ShieldCheck size={14} style={{ color: 'var(--mn-tertiary)' }} />
-                Protected community checkout · Fair maker guarantee
+                Protected community checkout with Fair maker guarantee
               </p>
             </div>
           </div>

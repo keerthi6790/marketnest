@@ -49,7 +49,7 @@ export default function AccountView({ theme }: { theme: ThemeConfig }) {
       <div>
         <h1 className="mn-headline">Welcome back, {customer.name}</h1>
         <p className="mn-body-sm mt-1" style={{ color: 'var(--mn-ink-secondary)' }}>
-          {customer.email} · {customer.totalOrders} {customer.totalOrders === 1 ? 'order' : 'orders'}
+          {customer.email} — {customer.totalOrders} {customer.totalOrders === 1 ? 'order' : 'orders'}
         </p>
       </div>
 

@@ -6,7 +6,7 @@ import type { SectionProps } from '@/lib/sections/types';
 export default function AnnouncementBar({ config }: SectionProps) {
   const [open, setOpen] = useState(true);
   const p = config.props || {};
-  const text = (p.text as string) || 'Small-batch handmade goods · Direct from independent workshops';
+  const text = (p.text as string) || 'Small-batch handmade goods, direct from independent workshops';
   const link = p.link as string | undefined;
 
   if (!open) return null;

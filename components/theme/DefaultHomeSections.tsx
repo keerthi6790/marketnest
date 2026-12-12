@@ -136,18 +136,13 @@ export default function DefaultHomeSections({
         <section className="mn-section border-b" style={{ borderColor: 'var(--mn-border)', backgroundColor: 'var(--mn-surface)' }}>
           <div className="sf-container">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                  Shop by Category
-                </span>
-                <h2 className="mn-headline">Categories</h2>
-              </div>
+              <h2 className="mn-headline">Categories</h2>
               <Link href="/categories" className="mn-btn-secondary mn-btn-sm self-start">
                 All Categories
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))] gap-6">
               {categories.slice(0, 4).map((cat) => (
                 <Link
                   key={cat.id}
@@ -184,8 +179,9 @@ export default function DefaultHomeSections({
                       )}
                     </div>
                     {cat.productCount !== undefined && (
-                      <span className="mn-caption inline-block pt-2" style={{ color: 'var(--mn-tertiary)' }}>
-                        {cat.productCount} {cat.productCount === 1 ? 'product' : 'products'} →
+                      <span className="mn-caption inline-flex items-center gap-1.5 pt-2" style={{ color: 'var(--mn-tertiary)' }}>
+                        <span>{cat.productCount} {cat.productCount === 1 ? 'product' : 'products'}</span>
+                        <ArrowRight size={13} />
                       </span>
                     )}
                   </div>
@@ -200,12 +196,7 @@ export default function DefaultHomeSections({
       <section className="mn-section">
         <div className="sf-container">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-            <div className="space-y-2">
-              <span className="mn-overline block" style={{ color: 'var(--mn-tertiary)' }}>
-                Catalog
-              </span>
-              <h2 className="mn-headline">Featured Products</h2>
-            </div>
+            <h2 className="mn-headline">Featured Products</h2>
 
             {categories.length > 0 && (
               <div className="flex flex-wrap items-center gap-2">
@@ -233,7 +224,7 @@ export default function DefaultHomeSections({
           </div>
 
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 items-start">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))] gap-7 items-start">
               {filteredProducts.slice(0, 6).map((p) => (
                 <ProductCard key={p.id} product={p} currency={currency} />
               ))}
@@ -272,13 +263,10 @@ export default function DefaultHomeSections({
         <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)', backgroundColor: 'var(--mn-surface)' }}>
           <div className="sf-container">
             <div className="mb-10">
-              <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                Curated
-              </span>
               <h2 className="mn-headline">Collections</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-[repeat(3,minmax(0,1fr))] gap-6">
               {collections.slice(0, 3).map((col) => (
                 <Link
                   key={col.id}
@@ -323,17 +311,12 @@ export default function DefaultHomeSections({
         <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)' }}>
           <div className="sf-container">
             <div className="flex items-end justify-between mb-8">
-              <div>
-                <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-                  Journal
-                </span>
-                <h2 className="mn-headline">Latest Articles</h2>
-              </div>
+              <h2 className="mn-headline">Latest Articles</h2>
               <Link href="/blog" className="mn-btn-ghost mn-btn-sm">
-                Read All →
+                Read All <ArrowRight size={14} />
               </Link>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-[repeat(3,minmax(0,1fr))] gap-6">
               {blogPosts.slice(0, 3).map((post) => (
                 <Link key={post.id} href={`/blog/${post.slug}`} className="mn-card overflow-hidden group flex flex-col">
                   {post.featuredImage && (
@@ -367,9 +350,6 @@ export default function DefaultHomeSections({
       <section className="mn-section border-t" style={{ borderColor: 'var(--mn-border)' }}>
         <div className="sf-container">
           <div className="mn-card-elevated p-8 sm:p-12 text-center max-w-3xl mx-auto">
-            <span className="mn-overline block mb-2" style={{ color: 'var(--mn-tertiary)' }}>
-              Newsletter
-            </span>
             <h2 className="mn-headline mb-3">Stay updated with {theme.storeName}</h2>
             <p className="mn-body max-w-lg mx-auto mb-6" style={{ color: 'var(--mn-ink-secondary)' }}>
               Receive updates on new arrivals and store announcements.

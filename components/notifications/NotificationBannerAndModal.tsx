@@ -110,12 +110,12 @@ export function NotificationBannerAndModal({ theme }: NotificationBannerAndModal
       {isBannerOpen && (type === 'BANNER' || type === 'BOTH') && (
         <div
           data-testid="notification-banner"
-          className={`relative z-50 px-4 py-2.5 transition-all duration-300 ${styles.bannerBg} text-xs sm:text-sm font-medium shadow-xs`}
+          className={`relative z-50 px-4 py-2.5 transition-opacity duration-300 ${styles.bannerBg} text-xs sm:text-sm font-medium shadow-xs`}
         >
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div className="flex-1 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-center">
               {badge && (
-                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase ${styles.bannerBadge}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${styles.bannerBadge}`}>
                   {badge}
                 </span>
               )}
@@ -172,7 +172,7 @@ export function NotificationBannerAndModal({ theme }: NotificationBannerAndModal
                 <Megaphone className="w-6 h-6" />
               </div>
               {badge && (
-                <span className={`px-3 py-1 rounded-full text-xs font-bold border uppercase tracking-wider ${styles.modalBadge}`}>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold border ${styles.modalBadge}`}>
                   {badge}
                 </span>
               )}
@@ -196,7 +196,7 @@ export function NotificationBannerAndModal({ theme }: NotificationBannerAndModal
                 <Link
                   href={buttonLink}
                   onClick={handleCloseModal}
-                  className={`w-full sm:flex-1 py-3 px-5 rounded-2xl font-bold text-sm text-center shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer ${styles.modalButton}`}
+                  className={`w-full sm:flex-1 py-3 px-5 rounded-2xl font-bold text-sm text-center shadow-md transition-colors flex items-center justify-center gap-2 cursor-pointer ${styles.modalButton}`}
                 >
                   <span>{buttonText}</span>
                   <ArrowRight className="w-4 h-4" />

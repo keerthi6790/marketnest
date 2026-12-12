@@ -213,7 +213,7 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
       <div className="fixed bottom-4 right-4 z-40">
         <button
           onClick={() => toggleCustomerHide(false)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg backdrop-blur hover:bg-slate-900 transition-all cursor-pointer border border-white/20"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/90 text-white text-xs font-semibold shadow-lg backdrop-blur hover:bg-slate-900 transition-colors cursor-pointer border border-white/20"
           title="Show Storefront AI Assistant"
         >
           <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -232,7 +232,7 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
           {/* Quick Option to Hide the AI */}
           <button
             onClick={() => toggleCustomerHide(true)}
-            className="p-1.5 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-800 shadow-md border border-slate-200 transition-all opacity-0 group-hover:opacity-100 cursor-pointer"
+            className="p-1.5 rounded-full bg-white/90 hover:bg-white text-slate-500 hover:text-slate-800 shadow-md border border-slate-200 transition-opacity opacity-0 group-hover:opacity-100 cursor-pointer"
             title="Hide Storefront AI"
           >
             <EyeOff className="w-3.5 h-3.5" />
@@ -241,7 +241,7 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
           {/* Main Launcher Pill */}
           <button
             onClick={() => setIsOpen(true)}
-            className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-slate-950 text-white shadow-2xl hover:bg-slate-900 transition-all hover:scale-105 cursor-pointer border border-white/15"
+            className="flex items-center gap-2.5 px-4 py-3 rounded-full bg-slate-950 text-white shadow-2xl hover:bg-slate-900 transition-transform hover:scale-105 cursor-pointer border border-white/15"
           >
             <div className="w-6 h-6 rounded-full bg-linear-to-tr from-amber-400 to-emerald-400 text-slate-950 flex items-center justify-center font-bold">
               <Sparkles className="w-3.5 h-3.5 fill-current" />
@@ -260,7 +260,7 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
       {/* ── 2. Interactive Storefront AI Chat Window ───────────────────────── */}
       {isOpen && (
         <div
-          className={`fixed bottom-5 right-5 z-50 bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden font-sans text-slate-900 transition-all duration-200 ${
+          className={`fixed bottom-5 right-5 z-50 bg-white rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden font-sans text-slate-900 transition-opacity duration-200 ${
             isMinimized
               ? 'w-80 h-14'
               : 'w-[92vw] sm:w-[410px] h-[580px] max-h-[85vh]'
@@ -280,8 +280,7 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
                   </span>
                 </h3>
                 <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  Online · Ready to help
+                  Online, ready to help
                 </span>
               </div>
             </div>

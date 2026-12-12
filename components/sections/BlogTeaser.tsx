@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import SafeImage from '@/components/ui/SafeImage';
 import type { SectionProps } from '@/lib/sections/types';
 import type { BlogPost } from '@/lib/api/types';
@@ -34,17 +35,12 @@ export default function BlogTeaser({ config }: SectionProps) {
   return (
     <section className="sf-container mn-section">
       <div className="flex items-end justify-between mb-8">
-        <div>
-          <span className="mn-overline block mb-1.5" style={{ color: 'var(--mn-tertiary)' }}>
-            Craft Notes
-          </span>
-          <h2 className="mn-headline">{title}</h2>
-        </div>
+        <h2 className="mn-headline">{title}</h2>
         <Link href="/blog" className="mn-btn-ghost mn-btn-sm">
-          All Articles →
+          All Articles <ArrowRight size={14} />
         </Link>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-[repeat(3,minmax(0,1fr))] gap-6">
         {posts.map((post) => {
           const imageUrl = post.featuredImage || post.coverImage;
           return (

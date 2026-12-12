@@ -105,7 +105,7 @@ export default function OrderDetailView({ orderId }: Props) {
             <Truck size={18} style={{ color: 'var(--mn-primary)' }} />
             <div>
               <span className="font-semibold">
-                {order.courierName ? `${order.courierName} · ` : ''}Tracking:
+                {order.courierName ? `${order.courierName} — ` : ''}Tracking:
               </span>{' '}
               <span className="mn-code">{order.trackingNumber}</span>
             </div>
@@ -113,7 +113,7 @@ export default function OrderDetailView({ orderId }: Props) {
         )}
 
         <div className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--mn-ink-muted)' }}>
+          <h2 className="text-sm font-bold" style={{ color: 'var(--mn-ink-muted)' }}>
             Items
           </h2>
           {items.length === 0 ? (

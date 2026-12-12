@@ -116,7 +116,7 @@ export default function AccountSidebar({}: Props) {
                 className="mn-caption font-semibold hover:underline"
                 style={{ color: 'var(--mn-primary)' }}
               >
-                Sign in to your account →
+                Sign in to your account
               </Link>
             </>
           )}
