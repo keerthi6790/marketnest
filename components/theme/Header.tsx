@@ -90,10 +90,7 @@ export default function Header() {
                     color: 'var(--mn-primary)',
                   }}
                 >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M12 3c-4 3.5-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-2-7.5-6-11z" />
-                    <path d="M9.5 14.5c1 1 4 1 5 0" />
-                  </svg>
+                  <Sprout size={18} aria-hidden="true" />
                 </span>
                 <div>
                   <span
