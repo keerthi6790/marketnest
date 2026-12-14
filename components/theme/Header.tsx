@@ -14,7 +14,7 @@ export default function Header() {
   const router = useRouter();
   const { cart, openCart } = useCart();
   const { wishlist } = useWishlist();
-  const { headerMenu, openMobile, closeMobile, isMobileOpen } = useMenu();
+  const { headerMenu, mobileMenu, openMobile, closeMobile, isMobileOpen } = useMenu();
   const { theme } = useTheme();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -37,6 +37,7 @@ export default function Header() {
   ];
 
   const navItems = headerMenu?.items && headerMenu.items.length > 0 ? headerMenu.items : defaultNav;
+  const mobileNavItems = mobileMenu?.items && mobileMenu.items.length > 0 ? mobileMenu.items : navItems;
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -306,7 +307,7 @@ export default function Header() {
             className="mx-4 mt-2 rounded-[8px] mn-overlay-surface overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            {navItems
+            {mobileNavItems
               .concat([
                 { id: 'wish', label: 'Saved Pieces', url: '/wishlist', target: '_self' as const, children: [] },
                 { id: 'acc', label: 'My Account', url: '/account', target: '_self' as const, children: [] },
